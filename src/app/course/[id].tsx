@@ -16,13 +16,13 @@ export default function Course() {
   const c: any = (catalog?.courses || []).find((x: any) => String(x.id) === String(id));
   if (!c) return <View style={{ flex: 1, backgroundColor: C.bg }} />;
   const s = c.site || {}, prog: string[] = (s.prog && (s.prog[lang]?.length ? s.prog[lang] : s.prog.ru)) || [];
-  const go = (trial: boolean) => router.push({ pathname: '/apply', params: { course: String(c.id), trial: trial ? '1' : '' } });
+  const go = (opening: boolean) => router.push({ pathname: '/register', params: opening ? { mode: 'opening', course: String(c.id) } : { mode: 'course', course: String(c.id) } });
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ padding: 18, paddingTop: ins.top + 10, paddingBottom: ins.bottom + 30, gap: 12 }}>
       <Chip title={`← ${t('back')}`} onPress={() => router.back()} />
       <Card fill={c.col || C.lime}>
         <Text style={{ fontFamily: F.headX, fontSize: 12, color: C.limeInk, opacity: 0.7 }}>{(c.cat || '').toUpperCase()} · {t('fmtOff').toUpperCase()}{s.online ? ` · ${t('fmtOn').toUpperCase()}` : ''}</Text>
-        <Text style={{ fontFamily: F.headX, fontSize: 26, lineHeight: 31, color: C.limeInk, marginTop: 6 }}>{cname(lang, c)}</Text>
+        <Text style={{ fontFamily: F.headX, fontSize: 22, lineHeight: 28, color: C.limeInk, marginTop: 6 }}>{cname(lang, c)}</Text>
         <Text style={{ fontFamily: F.med, color: C.limeInk, marginTop: 8, fontSize: 15, lineHeight: 21 }}>{loc(lang, s.desc)}</Text>
       </Card>
       <Card>
@@ -52,7 +52,7 @@ export default function Course() {
       ) : null}
       <Mute style={{ fontSize: 13 }}>{t('priceNote')}</Mute>
       <Btn title={t('enroll')} onPress={() => go(false)} />
-      <Btn kind="ghost" title={t('trial')} onPress={() => go(true)} />
+      <Btn kind="ghost" title={`${t('opLabel')}: ${t('opBtn').toLowerCase()}`} onPress={() => go(true)} />
     </ScrollView>
   );
 }

@@ -10,7 +10,8 @@ import { buildDB, emptyDB, type DB } from './model';
 export type UiRole = 'student' | 'parent' | 'teacher' | 'guest';
 export type Session = { token: string; userId: number; role: string; ui: UiRole; name: string; studentId?: number; kidName?: string };
 export type Me = { student: boolean; xp?: number; coins?: number; monthXp?: number; place?: number; of?: number; lvl?: { level: number; from: number; to: number; max: boolean } };
-export type Catalog = { courses: any[]; news: any[]; address?: string | null };
+export type Opening = { date?: string | null; time?: string | null; place?: any; prizes?: any[]; open?: boolean; count?: number };
+export type Catalog = { courses: any[]; news: any[]; address?: string | null; opening?: Opening };
 
 const STAFF = ['teacher', 'director', 'manager', 'admin', 'accountant'];
 const KEY = 'zihn-app-v1';

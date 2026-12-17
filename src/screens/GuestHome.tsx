@@ -5,19 +5,16 @@ import { Linking, View } from 'react-native';
 import { SITE, TG_BOT, WA } from '@/lib/api';
 import { useApp } from '@/lib/app';
 import { fday } from '@/lib/fmt';
+import { OpeningBanner } from '@/screens/Opening';
 import { B, Btn, Card, Label, Mute, Tap, T, H2 } from '@/ui/kit';
-import { C, F } from '@/ui/theme';
 
 export default function GuestHome() {
   const { t, lang, catalog } = useApp();
   const news = (catalog?.news || []).slice(0, 2);
   return (
     <>
-      <Card fill={C.lime}>
-        <T style={{ fontFamily: F.headX, color: C.limeInk, fontSize: 22, lineHeight: 28 }}>{t('trialH')}</T>
-        <T style={{ color: C.limeInk, marginTop: 6, fontFamily: F.med }}>{t('trialP')}</T>
-        <Btn kind="dark" title={t('chooseCourse')} onPress={() => router.navigate('/courses')} style={{ marginTop: 14 }} />
-      </Card>
+      <OpeningBanner compact onPress={() => router.push({ pathname: '/register', params: { mode: 'opening' } })} />
+      <Btn kind="ghost" title={t('chooseCourse')} onPress={() => router.navigate('/courses')} />
       <Card>
         <H2 style={{ fontSize: 16 }}>{t('quizH')}</H2>
         <Mute style={{ marginTop: 4, fontSize: 14 }}>{t('quizP')}</Mute>

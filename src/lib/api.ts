@@ -30,14 +30,6 @@ export async function rpc<X = any>(fn: string, args: Record<string, unknown> = {
   return (txt ? JSON.parse(txt) : null) as X;
 }
 
-/** Заявка на курс: попадает в систему (раздел «Заявки») и в Telegram-чат менеджеров. */
-export async function sendLead(row: Record<string, unknown>) {
-  const r = await fetch(`${SB_URL}/rest/v1/leads`, {
-    method: 'POST', headers: { ...headers(), Prefer: 'return=minimal' }, body: JSON.stringify(row),
-  });
-  if (!r.ok) throw new ApiError('HTTP ' + r.status);
-}
-
 /** Файл домашнего задания в хранилище (как в системе: zihn/hw/...). Возвращает публичную ссылку. */
 export async function uploadFile(path: string, uri: string, type: string) {
   const blob = await (await fetch(uri)).blob();

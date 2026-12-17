@@ -11,3 +11,5 @@ create sequence public.sys_rev_seq;
 create table public.sys_sessions(token text primary key, user_id text not null, role text not null, student_id text, created_at timestamptz not null default now());
 create function public.sys_sess(p_token text) returns public.sys_sessions language sql stable security definer set search_path = public as $$
   select * from public.sys_sessions where token = p_token and created_at > now() - interval '120 days' $$;
+create table public.leads(id bigserial primary key, created_at timestamptz not null default now(), name text not null, phone text not null,
+  course text, format text, who text, note text, lang text, kind text not null default 'course', data jsonb, file_url text);
