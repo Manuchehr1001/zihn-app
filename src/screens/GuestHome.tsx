@@ -22,7 +22,6 @@ export default function GuestHome() {
       <QuickGrid items={[
         { icon: 'bag', label: 'qShop', go: () => router.navigate('/shop') },
         { icon: 'book', label: 'qLib', go: () => router.push('/library') },
-        { icon: 'games', label: 'tab_games', go: () => router.navigate('/games') },
         { icon: 'spark', label: 'tab_feed', go: () => router.navigate('/feed') },
       ]} />
       <Tap onPress={() => router.push('/quiz')} label={t('quizBtn')}>
