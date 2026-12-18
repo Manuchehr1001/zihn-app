@@ -1,35 +1,58 @@
-// Шапка вкладок: логотип, название раздела, роль, монеты и кнопка профиля.
+// Шапка вкладок: крупный заголовок, подпись с ролью, подарки/корзина и фото профиля.
 import { router } from 'expo-router';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { useApp } from '@/lib/app';
-import { Icon, Logo, Mute, Num, Tap, H2 } from './kit';
-import { C } from './theme';
+import { Avatar, H1, Icon, Mute, Tap } from './kit';
+import { C, F } from './theme';
 
-export function Header({ title }: { title: string }) {
-  const { role, session, me, t } = useApp();
-  const sub = role === 'guest' ? t('r_guest')
+export function useMyPhoto() {
+  const { db, session } = useApp();
+  if (!session) return null;
+  const u = db.users.find((x) => String(x.id) === String(session.userId));
+  const st = session.studentId ? db.students.find((x) => String(x.id) === String(session.studentId)) : undefined;
+  return u?.av || st?.av || null;
+}
+
+function Badge({ n }: { n: number }) {
+  return (
+    <View style={{ position: 'absolute', top: -3, right: -3, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: C.coral, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 }}>
+      <Text style={{ fontFamily: F.bold, fontSize: 10.5, color: '#fff' }}>{n}</Text>
+    </View>
+  );
+}
+
+export function Header({ title, sub }: { title: string; sub?: string }) {
+  const { role, session, t, gifts, cart } = useApp();
+  const photo = useMyPhoto();
+  const who = role === 'guest' ? t('r_guest')
     : role === 'parent' ? `${t('r_parent')} · ${session?.kidName || ''}`
     : role === 'teacher' ? `${t(('r_' + (session?.role || 'teacher')) as any)} · ${session?.name || ''}`
     : `${t('r_student')} · ${session?.name || ''}`;
+  const items = cart.reduce((a, r) => a + r.q, 0);
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10 }}>
-      <Logo />
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 8, paddingBottom: 10 }}>
       <View style={{ flex: 1 }}>
-        <H2 numberOfLines={1} style={{ fontSize: 16 }}>{title}</H2>
-        <Mute numberOfLines={1} style={{ fontSize: 12, lineHeight: 16 }}>{sub}</Mute>
+        <Mute numberOfLines={1} style={{ fontSize: 12.5, lineHeight: 16 }}>{sub || who}</Mute>
+        <H1 numberOfLines={1} style={{ fontSize: 26, lineHeight: 32, marginTop: 2 }}>{title}</H1>
       </View>
-      {role === 'student' && me?.student ? (
-        <Tap onPress={() => router.push('/club')} label={`${me.coins} монет`}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, height: 36, borderRadius: 99, backgroundColor: C.bg3, borderWidth: 1, borderColor: C.line }}>
-          <Icon name="coin" size={15} color={C.lime} width={2.4} />
-          <Num style={{ fontSize: 14 }}>{me.coins ?? 0}</Num>
+      {role === 'student' && gifts?.boxes ? (
+        <Tap onPress={() => router.push('/gifts')} label={t('giftsH')} style={round}>
+          <Icon name="gift" size={19} color={C.lime} />
+          <Badge n={gifts.boxes} />
         </Tap>
       ) : null}
-      <Tap onPress={() => router.push('/profile')} label={t('profile')}
-        style={{ width: 38, height: 38, borderRadius: 99, backgroundColor: C.bg3, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name="user" size={18} color={C.soft} />
+      {items ? (
+        <Tap onPress={() => router.push('/cart')} label={t('cart')} style={round}>
+          <Icon name="cart" size={19} color={C.soft} />
+          <Badge n={items} />
+        </Tap>
+      ) : null}
+      <Tap onPress={() => router.push('/profile')} label={t('profile')}>
+        <Avatar uri={photo} name={session?.name || '★'} size={42} ring={role === 'student' ? C.lime : undefined} />
       </Tap>
     </View>
   );
 }
+
+const round = { width: 42, height: 42, borderRadius: 21, backgroundColor: C.bg2, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' } as const;

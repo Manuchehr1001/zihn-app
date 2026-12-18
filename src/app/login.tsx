@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TG_BOT, WA } from '@/lib/api';
 import { useApp, type UiRole } from '@/lib/app';
-import { Btn, H1, Icon, inputStyle, Logo, Mute, Tap } from '@/ui/kit';
+import { BackBar, Btn, Glow, H1, inputStyle, Mute, Serif } from '@/ui/kit';
 import { C, F } from '@/ui/theme';
 
 export default function Login() {
@@ -31,18 +31,16 @@ export default function Login() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={{ padding: 24, paddingTop: ins.top + 16, gap: 14 }} keyboardShouldPersistTaps="handled">
-        <Tap onPress={() => router.back()} label={t('back')} style={{ width: 44, height: 44, justifyContent: 'center' }}>
-          <Icon name="back" color={C.ink} />
-        </Tap>
-        <Logo size={64} />
-        <H1 style={{ marginTop: 8 }}>{t('loginH')}</H1>
+      <ScrollView contentContainerStyle={{ padding: 22, paddingTop: ins.top + 8, gap: 14, maxWidth: 560, width: '100%', alignSelf: 'center' }} keyboardShouldPersistTaps="handled">
+        <Glow size={380} style={{ top: -120, right: -160 }} opacity={0.2} />
+        <BackBar onBack={() => router.back()} />
+        <H1 style={{ marginTop: 8 }}>{t('loginH')} <Serif style={{ fontSize: 32 }}>Zihn</Serif></H1>
         <Text style={{ fontFamily: F.semi, color: C.lime, fontSize: 15 }}>{roleName}</Text>
         <Mute>{t('loginSub')}</Mute>
         <View style={{ gap: 6, marginTop: 6 }}>
           <Mute style={{ fontSize: 13 }}>{t('login')}</Mute>
           <TextInput value={lg} onChangeText={setLg} autoCapitalize="none" autoCorrect={false} autoComplete="username"
-            placeholder="jamshed.qodirov" placeholderTextColor={C.dim} style={inputStyle} accessibilityLabel={t('login')} />
+            placeholder="Z0001" placeholderTextColor={C.dim} style={inputStyle} accessibilityLabel={t('login')} />
         </View>
         <View style={{ gap: 6 }}>
           <Mute style={{ fontSize: 13 }}>{t('password')}</Mute>
@@ -51,10 +49,11 @@ export default function Login() {
         </View>
         {err ? <Text style={{ color: C.coral, fontFamily: F.semi }}>{err}</Text> : null}
         <Btn title={t('signIn')} onPress={submit} busy={busy} style={{ marginTop: 6 }} />
+        {role === 'student' ? <Btn kind="ghost" title={t('signUp')} onPress={() => router.replace('/signup')} /> : null}
         <Mute style={{ fontSize: 13, textAlign: 'center', marginTop: 8 }}>{t('noAccount')}</Mute>
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          <Btn kind="ghost" title="Telegram" onPress={() => Linking.openURL(TG_BOT)} style={{ flex: 1 }} />
-          <Btn kind="ghost" title="WhatsApp" onPress={() => Linking.openURL(WA)} style={{ flex: 1 }} />
+          <Btn kind="line" title="Telegram" onPress={() => Linking.openURL(TG_BOT)} style={{ flex: 1 }} />
+          <Btn kind="line" title="WhatsApp" onPress={() => Linking.openURL(WA)} style={{ flex: 1 }} />
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

@@ -2,19 +2,20 @@
 // повторяющие логику системы: оплаты и долги, даты уроков, посещаемость.
 export type Course = { id: number; name: string; cat?: string; col?: string; price?: number; firstPrice?: number; months: number; site?: any };
 export type Group = { id: number; name: string; courseId: number; teacherId?: number; days: number[]; time: string; start: string; room?: string };
-export type Student = { id: number; first: string; last: string; phone?: string; parentPhone?: string };
+export type Student = { id: number; first: string; last: string; phone?: string; parentPhone?: string; code?: string; birth?: string; city?: string; school?: string; about?: string; av?: string; source?: string };
+export type Cert = { id: number; no: string; studentId: number; enrId?: number; groupId?: number; courseId?: number; date: string; score?: number | null; start?: string };
 export type Enr = { id: number; studentId: number; groupId: number; date: string; status: string; p0?: number; p?: number; endDate?: string };
 export type Pay = { id: number; studentId: number; groupId: number; amount: number; date: string };
 export type Hw = { id: number; groupId: number; title: string; desc?: string; created: string; due: string };
 export type Sub = { id: number; hwId: number; studentId: number; date: string; text?: string; files?: any[]; grade?: number | null };
 export type Grade = { id: number; studentId: number; groupId: number; date: string; hw?: number; act?: number; value: number };
-export type SysUser = { id: number; name: string; role: string; studentId?: number; login?: string };
+export type SysUser = { id: number; name: string; role: string; studentId?: number; login?: string; av?: string; phone?: string };
 export type DB = {
   courses: Course[]; groups: Group[]; students: Student[]; enr: Enr[]; pays: Pay[]; hw: Hw[];
-  subs: Sub[]; grades: Grade[]; users: SysUser[]; att: Record<string, string>;
+  subs: Sub[]; grades: Grade[]; users: SysUser[]; certs: Cert[]; att: Record<string, string>;
 };
 
-export const emptyDB = (): DB => ({ courses: [], groups: [], students: [], enr: [], pays: [], hw: [], subs: [], grades: [], users: [], att: {} });
+export const emptyDB = (): DB => ({ courses: [], groups: [], students: [], enr: [], pays: [], hw: [], subs: [], grades: [], users: [], certs: [], att: {} });
 
 /** Строки из sys_pull → объект с коллекциями (удалённые записи пропускаются). */
 export function buildDB(rows: { coll: string; id: string; data: any; deleted: boolean }[]): DB {

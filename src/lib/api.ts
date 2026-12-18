@@ -39,3 +39,16 @@ export async function uploadFile(path: string, uri: string, type: string) {
   if (!r.ok) throw new ApiError('upload ' + r.status);
   return `${SB_URL}/storage/v1/object/public/zihn/${path}`;
 }
+
+/** Запись в таблицу заявок (как сайт: заказы магазина kind = 'order'). */
+export async function insertLead(row: Record<string, unknown>) {
+  let r: Response;
+  try {
+    r = await fetch(`${SB_URL}/rest/v1/leads`, { method: 'POST', headers: { ...headers(), Prefer: 'return=minimal' }, body: JSON.stringify(row) });
+  } catch { throw new ApiError('offline'); }
+  if (!r.ok) throw new ApiError('HTTP ' + r.status);
+}
+
+/** Картинка товара: путь из системы (assets/...) — на сайте zihnai.org; у мерча без фото — готовая картинка по иконке. */
+export const productImg = (p: { img?: string; icon?: string }) =>
+  p.img ? (/^https?:/.test(p.img) ? p.img : `${SITE}/${p.img.replace(/^\//, '')}`) : `${SITE}/assets/merch-${p.icon || 'books'}.webp`;

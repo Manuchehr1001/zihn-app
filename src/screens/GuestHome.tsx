@@ -1,44 +1,51 @@
-// Главная гостя: пробный урок, тест подбора курса, онлайн-курсы, клуб, новости и связь с центром.
+// Главная гостя: пробный урок, курсы, день открытия, тест подбора курса, разделы, отзывы, новости и связь.
 import { router } from 'expo-router';
 import { Linking, View } from 'react-native';
 
-import { SITE, TG_BOT, WA } from '@/lib/api';
+import { TG_BOT, WA } from '@/lib/api';
 import { useApp } from '@/lib/app';
 import { fday } from '@/lib/fmt';
 import { OpeningBanner } from '@/screens/Opening';
-import { B, Btn, Card, Label, Mute, Tap, T, H2 } from '@/ui/kit';
+import { B, Btn, Card, H2, Icon, Mute, Rise, Section, T, Tap } from '@/ui/kit';
+import { C } from '@/ui/theme';
+import { CourseCarousel, QuickGrid, ReviewsStrip, TrialBanner } from './parts';
 
 export default function GuestHome() {
   const { t, lang, catalog } = useApp();
   const news = (catalog?.news || []).slice(0, 2);
   return (
     <>
-      <OpeningBanner compact onPress={() => router.push({ pathname: '/register', params: { mode: 'opening' } })} />
-      <Btn kind="ghost" title={t('chooseCourse')} onPress={() => router.navigate('/courses')} />
-      <Card>
-        <H2 style={{ fontSize: 16 }}>{t('quizH')}</H2>
-        <Mute style={{ marginTop: 4, fontSize: 14 }}>{t('quizP')}</Mute>
-        <Btn kind="ghost" title={t('quizBtn')} onPress={() => router.push('/quiz')} style={{ marginTop: 12 }} />
-      </Card>
-      <View style={{ flexDirection: 'row', gap: 12 }}>
-        <Tap style={{ flex: 1 }} onPress={() => Linking.openURL(SITE + '/learn/')} label={t('onlineH')}>
-          <Card style={{ flex: 1 }}><B>{t('onlineH')}</B><Mute style={{ fontSize: 13, marginTop: 4 }}>{t('onlineP')}</Mute></Card>
-        </Tap>
-        <Tap style={{ flex: 1 }} onPress={() => router.navigate('/club')} label={t('clubH')}>
-          <Card style={{ flex: 1 }}><B>{t('clubH')}</B><Mute style={{ fontSize: 13, marginTop: 4 }}>{t('clubP')}</Mute></Card>
-        </Tap>
-      </View>
+      <Rise><TrialBanner /></Rise>
+      <Section label={t('tab_courses')} title={t('chooseCourse')} action={t('all')} onAction={() => router.navigate('/courses')} />
+      <CourseCarousel />
+      <Rise delay={80}><OpeningBanner compact dark onPress={() => router.push({ pathname: '/register', params: { mode: 'opening' } })} /></Rise>
+      <QuickGrid items={[
+        { icon: 'bag', label: 'qShop', go: () => router.navigate('/shop') },
+        { icon: 'book', label: 'qLib', go: () => router.push('/library') },
+        { icon: 'games', label: 'tab_games', go: () => router.navigate('/games') },
+        { icon: 'spark', label: 'tab_feed', go: () => router.navigate('/feed') },
+      ]} />
+      <Tap onPress={() => router.push('/quiz')} label={t('quizBtn')}>
+        <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <View style={{ flex: 1 }}>
+            <H2 style={{ fontSize: 17 }}>{t('quizH')}</H2>
+            <Mute style={{ marginTop: 4, fontSize: 13.5 }}>{t('quizP')}</Mute>
+          </View>
+          <Icon name="next" color={C.lime} />
+        </Card>
+      </Tap>
+      {catalog?.reviews?.length ? <><Section label={t('feedReviews')} action={t('all')} onAction={() => router.navigate('/feed')} /><ReviewsStrip /></> : null}
       {news.length ? (
-        <Card>
-          <Label>{t('newsH')}</Label>
+        <>
+          <Section label={t('newsH')} />
           {news.map((n: any, i: number) => (
-            <View key={i} style={{ marginTop: 10 }}>
+            <Card key={i}>
               <B>{lang === 'tj' && n.titleTj ? n.titleTj : n.title}</B>
               {n.date ? <Mute style={{ fontSize: 12 }}>{fday(lang, n.date)}</Mute> : null}
-              <T style={{ fontSize: 14, marginTop: 4 }} numberOfLines={4}>{lang === 'tj' && n.textTj ? n.textTj : n.text}</T>
-            </View>
+              <T style={{ fontSize: 14, marginTop: 6 }} numberOfLines={4}>{lang === 'tj' && n.textTj ? n.textTj : n.text}</T>
+            </Card>
           ))}
-        </Card>
+        </>
       ) : null}
       <Card>
         <B>{t('askH')}</B>

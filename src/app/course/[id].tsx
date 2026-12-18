@@ -51,8 +51,9 @@ export default function Course() {
         </Card>
       ) : null}
       <Mute style={{ fontSize: 13 }}>{t('priceNote')}</Mute>
-      <Btn title={t('enroll')} onPress={() => go(false)} />
-      <Btn kind="ghost" title={`${t('opLabel')}: ${t('opBtn').toLowerCase()}`} onPress={() => go(true)} />
+      <Btn title={`🎓 ${t('trialBtn')}`} onPress={() => router.push({ pathname: '/register', params: { mode: 'trial', course: String(c.id) } })} />
+      <Btn kind="ghost" title={t('enroll')} onPress={() => go(false)} />
+      <Btn kind="line" title={`${t('opLabel')}: ${t('opBtn').toLowerCase()}`} onPress={() => go(true)} />
     </ScrollView>
   );
 }

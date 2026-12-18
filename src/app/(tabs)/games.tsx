@@ -1,41 +1,61 @@
-// Игры по курсам. Промпт-баттл уже работает, остальные — следующие.
+// Игры по уровням: квизы по ИИ, JavaScript, HTML/CSS, эмодзи-загадки, «Собери код» и промпт-баттл.
 import { router } from 'expo-router';
-import { View } from 'react-native';
+import { RefreshControl, Text, View } from 'react-native';
 
 import { useApp } from '@/lib/app';
-import type { Key } from '@/lib/i18n';
+import { GAMES } from '@/lib/games';
 import { Header } from '@/ui/Header';
-import { Bar, Card, Chip, Mute, Page, Tap, H2 } from '@/ui/kit';
+import { Bar, Card, Glow, H2, Icon, Mute, Page, Rise, Tap } from '@/ui/kit';
+import { C, F } from '@/ui/theme';
 import { LevelCard } from '@/screens/StudentHome';
-import { C } from '@/ui/theme';
-
-const GAMES: { id: string; name: Key; desc: Key; course: string; ready: boolean }[] = [
-  { id: 'prompt', name: 'gPrompt', desc: 'gPromptP', course: 'Основы ИИ', ready: true },
-  { id: 'aihuman', name: 'gAiHuman', desc: 'gAiHumanP', course: 'Основы ИИ', ready: false },
-  { id: 'code', name: 'gCode', desc: 'gCodeP', course: 'Программирование с 0', ready: false },
-  { id: 'bug', name: 'gBug', desc: 'gBugP', course: 'Front-end Level 1', ready: false },
-];
 
 export default function Games() {
-  const { t, role } = useApp();
+  const { t, role, levels, refreshLevels } = useApp();
   return (
-    <Page header={<Header title={t('tab_games')} />}>
-      {role === 'student' ? <LevelCard /> : <Mute>{t('guestGame')}</Mute>}
-      <Mute style={{ fontSize: 14 }}>{t('gamesP')}</Mute>
-      {GAMES.map((g) => {
-        const body = (
-          <Card style={{ opacity: g.ready ? 1 : 0.6 }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-              <H2 style={{ fontSize: 16, flex: 1 }}>{t(g.name)}</H2>
-              <Chip title={g.ready ? t('play') : t('soon')} on={g.ready} />
+    <Page header={<Header title={t('gamesH')} />} refresh={<RefreshControl refreshing={false} onRefresh={refreshLevels} tintColor={C.lime} />}>
+      {role === 'student' ? <LevelCard /> : <Card accent={C.mint}><Mute style={{ color: C.mint }}>{t('guestGame')}</Mute></Card>}
+      <Mute style={{ fontSize: 14 }}>{t('gamesHP')}</Mute>
+      {GAMES.map((g, gi) => {
+        const done = role === 'student' ? levels[g.id] || 0 : 0;
+        const n = g.levels.length;
+        return (
+          <Rise key={g.id} delay={gi * 70}>
+            <View style={{ borderRadius: 28, backgroundColor: C.bg2, borderWidth: 1, borderColor: C.line, padding: 18, overflow: 'hidden', gap: 14 }}>
+              <Glow color={g.color} size={260} style={{ right: -110, top: -120 }} opacity={0.28} />
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+                <View style={{ width: 62, height: 62, borderRadius: 20, backgroundColor: g.color, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: gi % 2 ? '6deg' : '-6deg' }] }}>
+                  <Text style={{ fontSize: 32 }}>{g.emoji}</Text>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <H2 style={{ fontSize: 18 }}>{t(g.name)}</H2>
+                  <Mute style={{ fontSize: 13 }}>{t(g.desc)}</Mute>
+                </View>
+              </View>
+              <Bar pct={(done / n) * 100} height={6} color={g.color} />
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                {g.levels.map((_, li) => {
+                  const lv = li + 1, passed = lv <= done, open = role !== 'student' || lv <= done + 1;
+                  return (
+                    <Tap key={lv} disabled={!open} label={t('lvl', { n: lv })} onPress={() => router.push({ pathname: '/play', params: { g: g.id, l: String(lv) } })}
+                      style={{ flex: 1, minHeight: 58, borderRadius: 16, alignItems: 'center', justifyContent: 'center', gap: 2,
+                        backgroundColor: passed ? g.color : open ? C.bg3 : C.bg, borderWidth: 1, borderColor: passed ? g.color : C.line }}>
+                      {open ? <Text style={{ fontFamily: F.mono, fontSize: 18, color: passed ? C.limeInk : C.ink }}>{lv}</Text> : <Icon name="lock" size={18} color={C.dim} />}
+                      <Text style={{ fontFamily: F.semi, fontSize: 10.5, color: passed ? C.limeInk : C.dim }}>{passed ? '✓ ' + t('lvlDone') : t('lvl', { n: lv })}</Text>
+                    </Tap>
+                  );
+                })}
+              </View>
             </View>
-            <Mute style={{ fontSize: 13, marginTop: 4 }}>{t(g.desc)}</Mute>
-            <View style={{ marginTop: 12 }}><Bar pct={g.ready ? 100 : 0} height={6} color={g.ready ? C.lime : C.line} /></View>
-            <Mute style={{ fontSize: 12, marginTop: 6 }}>{t('forCourse', { c: g.course })}</Mute>
-          </Card>
+          </Rise>
         );
-        return g.ready ? <Tap key={g.id} label={t(g.name)} onPress={() => router.push('/game/prompt')}>{body}</Tap> : <View key={g.id}>{body}</View>;
       })}
+      <Tap onPress={() => router.push('/game/prompt')} label={t('gPrompt')}>
+        <Card accent={C.lime} style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <View style={{ width: 52, height: 52, borderRadius: 16, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 26 }}>⚔️</Text></View>
+          <View style={{ flex: 1 }}><H2 style={{ fontSize: 16 }}>{t('gPrompt')}</H2><Mute style={{ fontSize: 13 }}>{t('gPromptP')}</Mute></View>
+          <Icon name="next" color={C.lime} />
+        </Card>
+      </Tap>
     </Page>
   );
 }

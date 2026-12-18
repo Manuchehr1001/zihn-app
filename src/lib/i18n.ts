@@ -1,4 +1,6 @@
 // Тексты приложения на русском и таджикском.
+import { DICT2 } from './i18n2';
+
 export type Lang = 'ru' | 'tj';
 
 const ru = {
@@ -156,8 +158,9 @@ const tj: Dict = {
   sessionEnded: 'Вуруд кӯҳна шуд — боз ворид шавед.',
 };
 
-export const DICT: Record<Lang, Dict> = { ru, tj };
-export type Key = keyof Dict;
+type Full = Dict & (typeof DICT2)['ru'];
+export const DICT: Record<Lang, Full> = { ru: { ...ru, ...DICT2.ru }, tj: { ...tj, ...DICT2.tj } };
+export type Key = keyof Full;
 
 /** Подставляет {name} в строку. */
 export const fill = (s: string, v: Record<string, string | number> = {}) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ''));

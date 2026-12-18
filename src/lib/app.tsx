@@ -11,7 +11,14 @@ export type UiRole = 'student' | 'parent' | 'teacher' | 'guest';
 export type Session = { token: string; userId: number; role: string; ui: UiRole; name: string; studentId?: number; kidName?: string };
 export type Me = { student: boolean; xp?: number; coins?: number; monthXp?: number; place?: number; of?: number; lvl?: { level: number; from: number; to: number; max: boolean } };
 export type Opening = { date?: string | null; time?: string | null; place?: any; prizes?: any[]; open?: boolean; count?: number };
-export type Catalog = { courses: any[]; news: any[]; address?: string | null; opening?: Opening };
+export type Product = { id: number; kind: 'book' | 'merch' | string; name: any; sub?: any; img?: string; icon?: string; price?: number; status?: string; variants?: boolean; courseId?: number };
+export type LibItem = { id: number; title: string; titleTj?: string; desc?: string; descTj?: string; cat?: string; url: string; cover?: string; kind?: string; date?: string };
+export type Moment = { id: number; title: string; titleTj?: string; text?: string; textTj?: string; img?: string; author?: string; course?: string; url?: string; date?: string };
+export type Review = { id: number; name: string; rating: number; text: string; ctx?: string; course?: string | null; av?: string | null; date?: string };
+export type Catalog = { courses: any[]; news: any[]; address?: string | null; opening?: Opening; shop?: Product[]; library?: LibItem[]; moments?: Moment[]; reviews?: Review[]; boxStep?: number };
+export type Coupon = { id: number; code: string; pct: number; scratched: boolean; status: 'new' | 'used' | 'expired' | 'cancelled'; date: string; until: string };
+export type Gifts = { xp?: number; step?: number; boxes: number; next?: number; coupons: Coupon[] };
+export type CartRow = { pid: number; v: 'print' | 'pdf' | 'one'; q: number };
 
 const STAFF = ['teacher', 'director', 'manager', 'admin', 'accountant'];
 const KEY = 'zihn-app-v1';
@@ -25,6 +32,13 @@ type Ctx = {
   switchTo: (i: number) => void; logout: (i?: number) => void; logoutAll: () => void;
   refresh: () => Promise<void>; refreshMe: () => Promise<void>;
   push: (rows: { coll: string; id: string; data?: unknown; deleted?: boolean }[]) => Promise<void>;
+  signup: (p: { first: string; last: string; phone: string; pass: string; birth?: string }) => Promise<{ ok: boolean; login?: string; exists?: boolean; busy?: boolean; offline?: boolean }>;
+  gifts: Gifts | null; refreshGifts: () => Promise<void>;
+  levels: Record<string, number>; refreshLevels: () => Promise<void>;
+  reviewed: string[]; markReviewed: (k: string) => void;
+  cart: CartRow[]; setCart: (f: (c: CartRow[]) => CartRow[]) => void;
+  intro: boolean; setIntro: (v: boolean) => void;
+  reloadDB: () => Promise<void>;
 };
 
 const AppCtx = createContext<Ctx | null>(null);
@@ -41,6 +55,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [gifts, setGifts] = useState<Gifts | null>(null);
+  const [levels, setLevels] = useState<Record<string, number>>({});
+  const [reviewed, setReviewed] = useState<string[]>([]);
+  const [cart, setCartS] = useState<CartRow[]>([]);
+  const [intro, setIntro] = useState(false);
   const loadId = useRef(0);
   const sessionsRef = useRef<Session[]>([]);
   useEffect(() => { sessionsRef.current = sessions; }, [sessions]);
@@ -50,14 +69,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     AsyncStorage.getItem(KEY).then((raw) => {
       try {
         const s = raw ? JSON.parse(raw) : null;
-        if (s) { setLangS(s.lang === 'tj' ? 'tj' : 'ru'); setSessions(s.sessions || []); setActive(s.active || 0); setGuest(!!s.guest); }
+        if (s) { setLangS(s.lang === 'tj' ? 'tj' : 'ru'); setSessions(s.sessions || []); setActive(s.active || 0); setGuest(!!s.guest); setCartS(s.cart || []); setIntro(!!s.intro); setReviewed(s.reviewed || []); }
       } catch { /* повреждённые данные — начинаем заново */ }
       setReady(true);
     });
   }, []);
   useEffect(() => {
-    if (ready) AsyncStorage.setItem(KEY, JSON.stringify({ lang, sessions, active, guest }));
-  }, [ready, lang, sessions, active, guest]);
+    if (ready) AsyncStorage.setItem(KEY, JSON.stringify({ lang, sessions, active, guest, cart, intro, reviewed }));
+  }, [ready, lang, sessions, active, guest, cart, intro, reviewed]);
 
   const session = sessions[active] || null;
   const role: UiRole | null = session ? session.ui : guest ? 'guest' : null;
@@ -81,6 +100,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
     try { setMe(await rpc<Me>('app_me', { p_token: session.token })); } catch { /* покажем без XP */ }
   }, [session]);
 
+  const refreshGifts = useCallback(async () => {
+    if (!session || session.ui !== 'student') { setGifts(null); return; }
+    try { setGifts(await rpc<Gifts>('app_gifts', { p_token: session.token })); } catch { /* без подарков */ }
+  }, [session]);
+  const refreshLevels = useCallback(async () => {
+    if (!session || session.ui !== 'student') { setLevels({}); return; }
+    try { setLevels((await rpc<Record<string, number>>('app_levels', { p_token: session.token })) || {}); } catch { /* без уровней */ }
+  }, [session]);
+  const loadReviewed = useCallback(async () => {
+    if (!session) return;
+    try { const r = await rpc<string[]>('app_my_reviews', { p_token: session.token }); setReviewed((cur) => [...new Set([...cur, ...(r || [])])]); } catch { /* не важно */ }
+  }, [session]);
+
   // Загрузка данных. Все setState — после первого await: функцию вызывает эффект при смене входа.
   const refresh = useCallback(async () => {
     const id = ++loadId.current;
@@ -92,7 +124,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (id !== loadId.current) return;
       setDb(buildDB(res.rows || []));
       setError(null);
-      await refreshMe();
+      await Promise.all([refreshMe(), refreshGifts(), refreshLevels(), loadReviewed()]);
     } catch (e) {
       if (id !== loadId.current) return;
       if (e instanceof ApiError && e.auth) { setError(DICT[lang].sessionEnded); dropSession(session.token); }
@@ -100,7 +132,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     } finally {
       if (id === loadId.current) setLoading(false);
     }
-  }, [session, loadCatalog, refreshMe, lang, dropSession]);
+  }, [session, loadCatalog, refreshMe, refreshGifts, refreshLevels, loadReviewed, lang, dropSession]);
   /** Обновление жестом «потянуть вниз». */
   const reload = useCallback(() => { setLoading(true); return refresh(); }, [refresh]);
 
@@ -135,6 +167,24 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const signup = useCallback(async (p: { first: string; last: string; phone: string; pass: string; birth?: string }) => {
+    try {
+      const r = await rpc<{ ok: boolean; token?: string; user_id?: number; login?: string; exists?: boolean; busy?: boolean }>('app_signup', {
+        p_first: p.first, p_last: p.last, p_phone: p.phone, p_pass: p.pass, p_birth: p.birth || null, p_lang: lang,
+      });
+      if (!r?.ok || !r.token) return { ok: false, exists: r?.exists, busy: r?.busy };
+      const s: Session = { token: r.token, userId: r.user_id!, role: 'student', ui: 'student', name: `${p.first} ${p.last}`.trim() };
+      const pull = await rpc<{ rows: any[] }>('sys_pull', { p_token: r.token, p_after: 0 });
+      const u = buildDB(pull.rows || []).users.find((x) => String(x.id) === String(r.user_id));
+      s.studentId = u?.studentId;
+      const rest = sessionsRef.current.filter((x) => x.userId !== s.userId);
+      setSessions([...rest, s]); setActive(rest.length); setLoading(true); setGuest(false);
+      return { ok: true, login: r.login };
+    } catch (e) {
+      return { ok: false, offline: e instanceof ApiError && e.message === 'offline' };
+    }
+  }, [lang]);
+
   const logout = useCallback((i?: number) => {
     const idx = i ?? active, s = sessions[idx];
     if (s) rpc('sys_logout', { p_token: s.token }).catch(() => {});
@@ -168,7 +218,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     enterGuest: () => { setGuest(true); setActive(sessions.length); },
     leaveRole: () => { setGuest(false); setActive(sessions.length); },
     login, switchTo: (i: number) => { setGuest(false); setActive(i); setLoading(true); }, logout, logoutAll, refresh: reload, refreshMe, push,
-  }), [ready, lang, t, L, role, sessions, active, session, db, me, catalog, loading, error, login, logout, logoutAll, reload, refreshMe, push]);
+    signup, gifts, refreshGifts, levels, refreshLevels, reviewed, markReviewed: (k: string) => setReviewed((c) => (c.includes(k) ? c : [...c, k])),
+    cart, setCart: (f: (c: CartRow[]) => CartRow[]) => setCartS(f), intro, setIntro, reloadDB: refresh,
+  }), [ready, lang, t, L, role, sessions, active, session, db, me, catalog, loading, error, login, logout, logoutAll, reload, refreshMe, push,
+    signup, gifts, refreshGifts, levels, refreshLevels, reviewed, cart, intro, refresh]);
 
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>;
 }
