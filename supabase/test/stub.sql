@@ -13,3 +13,4 @@ create function public.sys_sess(p_token text) returns public.sys_sessions langua
   select * from public.sys_sessions where token = p_token and created_at > now() - interval '120 days' $$;
 create table public.leads(id bigserial primary key, created_at timestamptz not null default now(), name text not null, phone text not null,
   course text, format text, who text, note text, lang text, kind text not null default 'course', data jsonb, file_url text);
+create table if not exists public.sys_counters(name text primary key, val bigint not null);
