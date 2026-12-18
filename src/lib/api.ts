@@ -52,3 +52,12 @@ export async function insertLead(row: Record<string, unknown>) {
 /** Картинка товара: путь из системы (assets/...) — на сайте zihnai.org; у мерча без фото — готовая картинка по иконке. */
 export const productImg = (p: { img?: string; icon?: string }) =>
   p.img ? (/^https?:/.test(p.img) ? p.img : `${SITE}/${p.img.replace(/^\//, '')}`) : `${SITE}/assets/merch-${p.icon || 'books'}.webp`;
+
+/** Контакты центра: из системы («Сайт» → «Приложение и бот»), а если не заданы — стандартные. */
+export function contactsOf(c?: { phone?: string; wa?: string; tg?: string; ig?: string; site?: string; address?: any } | null) {
+  const phone = c?.phone || PHONE, wa = c?.wa || '992907487678', tg = c?.tg || 'zihnai_bot', ig = c?.ig || 'zihn_ai', site = c?.site || SITE;
+  return {
+    phone, tel: 'tel:' + phone.replace(/[^\d+]/g, ''), wa: 'https://wa.me/' + wa, tg, tgUrl: 'https://t.me/' + tg, ig, igUrl: 'https://instagram.com/' + ig,
+    site, siteName: site.replace(/^https?:\/\//, '').replace(/\/$/, ''), address: c?.address || null,
+  };
+}

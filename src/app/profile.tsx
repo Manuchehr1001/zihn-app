@@ -6,7 +6,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Linking, Text, TextInput, View } from 'react-native';
 
-import { PHONE, rpc, SITE, TG_BOT, uploadFile, WA } from '@/lib/api';
+import { contactsOf, rpc, uploadFile } from '@/lib/api';
 import { useApp } from '@/lib/app';
 import { Avatar, B, BackBar, Btn, Card, Chip, Glow, Icon, inputStyle, Label, Logo, Mute, Page, Rise, Tap, T } from '@/ui/kit';
 import { useMyPhoto } from '@/ui/Header';
@@ -18,6 +18,7 @@ const FIELDS = ['phone', 'birth', 'city', 'school', 'parentPhone', 'about'] as c
 export default function Profile() {
   const { t, lang, setLang, sessions, active, switchTo, logout, logoutAll, leaveRole, role, session, db, me, L, gifts, reloadDB } = useApp();
   const photo = useMyPhoto();
+  const ct = contactsOf(useApp().catalog?.contacts);
   const st = session?.studentId ? db.students.find((x) => String(x.id) === String(session.studentId)) : undefined;
   const user = db.users.find((x) => String(x.id) === String(session?.userId));
   const [edit, setEdit] = useState(false);
@@ -141,11 +142,13 @@ export default function Profile() {
       ) : null}
       <Btn kind="ghost" title={t('changeRole')} onPress={() => { leaveRole(); router.replace('/'); }} />
       {sessions.length > 1 ? <Btn kind="line" title={t('logoutAll')} onPress={() => { logoutAll(); router.replace('/'); }} /> : null}
-      <Card style={{ gap: 10 }}>
+      <Card style={{ gap: 12 }}>
         <Label>{t('contacts')}</Label>
-        <Text onPress={() => Linking.openURL(TG_BOT)} style={{ color: C.lime, fontFamily: F.semi, fontSize: 15 }}>{t('bot')} · @zihnai_bot</Text>
-        <Text onPress={() => Linking.openURL(WA)} style={{ color: C.lime, fontFamily: F.semi, fontSize: 15 }}>WhatsApp · {PHONE}</Text>
-        <Text onPress={() => Linking.openURL(SITE)} style={{ color: C.lime, fontFamily: F.semi, fontSize: 15 }}>{t('site')} · zihnai.org</Text>
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <Btn small title={`✈ ${t('qBot')}`} onPress={() => Linking.openURL(ct.tgUrl)} style={{ flex: 1, backgroundColor: '#229ED9' }} />
+          <Btn small kind="ghost" title={`🌐 ${t('qSite')}`} onPress={() => Linking.openURL(ct.site)} style={{ flex: 1 }} />
+        </View>
+        <Btn small kind="line" title={`${t('ctH')} →`} onPress={() => router.push('/contacts')} />
       </Card>
       <View style={{ alignItems: 'center', gap: 6, marginTop: 10 }}>
         <Logo size={44} />

@@ -2,7 +2,7 @@
 import { router } from 'expo-router';
 import { Text, View } from 'react-native';
 
-import { useApp } from '@/lib/app';
+import { useApp, useFeature } from '@/lib/app';
 import { Avatar, H1, Icon, Mute, Tap } from './kit';
 import { C, F } from './theme';
 
@@ -25,6 +25,7 @@ function Badge({ n }: { n: number }) {
 export function Header({ title, sub }: { title: string; sub?: string }) {
   const { role, session, t, gifts, cart } = useApp();
   const photo = useMyPhoto();
+  const on = useFeature();
   const who = role === 'guest' ? t('r_guest')
     : role === 'parent' ? `${t('r_parent')} · ${session?.kidName || ''}`
     : role === 'teacher' ? `${t(('r_' + (session?.role || 'teacher')) as any)} · ${session?.name || ''}`
@@ -36,7 +37,7 @@ export function Header({ title, sub }: { title: string; sub?: string }) {
         <Mute numberOfLines={1} style={{ fontSize: 12.5, lineHeight: 16 }}>{sub || who}</Mute>
         <H1 numberOfLines={1} style={{ fontSize: 26, lineHeight: 32, marginTop: 2 }}>{title}</H1>
       </View>
-      {role === 'student' && gifts?.boxes ? (
+      {role === 'student' && gifts?.boxes && on('gifts') ? (
         <Tap onPress={() => router.push('/gifts')} label={t('giftsH')} style={round}>
           <Icon name="gift" size={19} color={C.lime} />
           <Badge n={gifts.boxes} />

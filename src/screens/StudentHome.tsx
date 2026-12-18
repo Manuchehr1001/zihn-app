@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { useApp } from '@/lib/app';
+import { useApp, useFeature, useTrialOn } from '@/lib/app';
 import { cname, fdate, money, when } from '@/lib/fmt';
 import { activeEnr, attStats, avgGrade, byId, courseOf, nextLessons, payInfo, todayTJ } from '@/lib/model';
 import { B, Bar, Btn, Card, Glow, H2, Icon, IconTile, Label, Mute, Num, Ring, Rise, Section, T, Tap } from '@/ui/kit';
@@ -57,15 +57,16 @@ export default function StudentHome() {
   const certCourse = cert ? cname(lang, byId(db.courses, cert.courseId)) : '';
   const [rv, setRv] = useState(false);
   const my = (tab: string) => router.push({ pathname: '/my', params: { tab } });
+  const on = useFeature(), trialOn = useTrialOn();
 
   return (
     <>
       <LevelCard />
-      <GiftCard />
+      {on('gifts') ? <GiftCard /> : null}
       {!enrolled ? (
         <>
           <Card accent={C.mint}><Mute style={{ color: C.mint, fontFamily: F.semi }}>{t('notEnrolled')}</Mute></Card>
-          <TrialBanner />
+          {trialOn ? <TrialBanner /> : null}
         </>
       ) : null}
       <Section label={t('quick')} />
@@ -74,11 +75,11 @@ export default function StudentHome() {
         { icon: 'chart', label: 'qGrades', go: () => my('grades') },
         { icon: 'tasks', label: 'qHw', go: () => my('hw'), badge: hws.length },
         { icon: 'card', label: 'qPay', go: () => my('pay') },
-        { icon: 'book', label: 'qLib', go: () => router.push('/library') },
+        ...(on('library') ? [{ icon: 'book', label: 'qLib', go: () => router.push('/library') } as const] : []),
         { icon: 'cert', label: 'qCerts', go: () => router.push('/certs') },
-        { icon: 'gift', label: 'qGifts', go: () => router.push('/gifts'), color: gifts?.boxes ? C.lime : undefined, badge: gifts?.boxes },
+        ...(on('gifts') ? [{ icon: 'gift', label: 'qGifts', go: () => router.push('/gifts'), color: gifts?.boxes ? C.lime : undefined, badge: gifts?.boxes } as const] : []),
         { icon: 'courses', label: 'tab_courses', go: () => router.navigate('/courses') },
-        { icon: 'bag', label: 'qShop', go: () => router.navigate('/shop') },
+        { icon: 'chat', label: 'qContacts', go: () => router.push('/contacts') },
       ]} />
       {enrolled ? (
         <Rise delay={120}>
@@ -131,13 +132,13 @@ export default function StudentHome() {
           )) : <Mute style={{ marginTop: 8 }}>{t('noHw')}</Mute>}
         </Card>
       ) : null}
-      <Tap onPress={() => router.navigate('/games')} label={t('gamesH')}>
+      {on('games') ? <Tap onPress={() => router.navigate('/games')} label={t('gamesH')}>
         <Card accent={C.lime} style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <IconTile name="games" />
           <View style={{ flex: 1 }}><B>{t('gamesH')}</B><Mute style={{ fontSize: 13 }}>{t('gAiP')} · JavaScript · HTML</Mute></View>
           <Icon name="next" color={C.lime} />
         </Card>
-      </Tap>
+      </Tap> : null}
       {pay ? (
         <Card accent={pay.pi!.state === 'over' ? C.coral : undefined} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <View style={{ flex: 1 }}>

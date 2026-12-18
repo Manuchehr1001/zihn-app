@@ -239,6 +239,7 @@ export const ICONS = {
   share: 'M12 15V3M7 8l5-5 5 5M5 12H4v9h16v-9h-1',
   quote: 'M7 7h4v4c0 3-1 5-4 6M15 7h4v4c0 3-1 5-4 6',
   grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  phone: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z',
 } as const;
 export type IconName = keyof typeof ICONS;
 

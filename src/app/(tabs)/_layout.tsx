@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { Animated, Easing, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useApp, type UiRole } from '@/lib/app';
+import { useApp, useFeature, type UiRole } from '@/lib/app';
 import type { Key } from '@/lib/i18n';
 import { Icon, NATIVE, Tap, type IconName } from '@/ui/kit';
 import { C, F } from '@/ui/theme';
@@ -35,14 +35,16 @@ function Item({ on, icon, label, onPress }: { on: boolean; icon: IconName; label
 
 function Bar({ state, navigateToTab, role }: BottomTabBarProps & { role: UiRole }) {
   const { t } = useApp();
+  const on = useFeature();
   const ins = useSafeAreaInsets();
+  const tabs = TABS[role].filter((n) => (n === 'shop' || n === 'feed' || n === 'games' ? on(n) : true));
   const current = state.routes[state.index]?.name;
   const label = (n: string): string => t((n === 'home' && role === 'teacher' ? 'tab_today' : n === 'home' && role === 'parent' ? 'tab_kids' : 'tab_' + n) as Key);
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 14, paddingBottom: Math.max(ins.bottom, 12) }}>
       <View style={{ flexDirection: 'row', backgroundColor: 'rgba(6,26,18,0.96)', borderWidth: 1, borderColor: C.line, borderRadius: 26, padding: 4,
         maxWidth: 520, width: '100%', alignSelf: 'center', shadowColor: '#000', shadowOpacity: 0.45, shadowRadius: 24, shadowOffset: { width: 0, height: 10 }, elevation: 12 }}>
-        {TABS[role].map((n) => (
+        {tabs.map((n) => (
           <Item key={n} on={current === n} icon={ICON[n]} label={label(n)}
             onPress={() => { const r = state.routes.find((x) => x.name === n); if (r) navigateToTab(r.key); }} />
         ))}

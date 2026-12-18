@@ -15,7 +15,11 @@ export type Product = { id: number; kind: 'book' | 'merch' | string; name: any; 
 export type LibItem = { id: number; title: string; titleTj?: string; desc?: string; descTj?: string; cat?: string; url: string; cover?: string; kind?: string; date?: string };
 export type Moment = { id: number; title: string; titleTj?: string; text?: string; textTj?: string; img?: string; author?: string; course?: string; url?: string; date?: string };
 export type Review = { id: number; name: string; rating: number; text: string; ctx?: string; course?: string | null; av?: string | null; date?: string };
-export type Catalog = { courses: any[]; news: any[]; address?: string | null; opening?: Opening; shop?: Product[]; library?: LibItem[]; moments?: Moment[]; reviews?: Review[]; boxStep?: number };
+export type Trial = { on?: boolean; text?: { ru?: string; tj?: string } | null; courses?: number[] };
+export type Contacts = { phone?: string; wa?: string; tg?: string; ig?: string; site?: string; address?: { ru?: string; tj?: string } | null };
+export type Features = { shop?: boolean; library?: boolean; games?: boolean; feed?: boolean; gifts?: boolean };
+export type Catalog = { courses: any[]; news: any[]; address?: string | null; opening?: Opening; shop?: Product[]; library?: LibItem[]; moments?: Moment[]; reviews?: Review[]; boxStep?: number;
+  trial?: Trial; contacts?: Contacts; features?: Features };
 export type Coupon = { id: number; code: string; pct: number; scratched: boolean; status: 'new' | 'used' | 'expired' | 'cancelled'; date: string; until: string };
 export type Gifts = { xp?: number; step?: number; boxes: number; next?: number; coupons: Coupon[] };
 export type CartRow = { pid: number; v: 'print' | 'pdf' | 'one'; q: number };
@@ -224,4 +228,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     signup, gifts, refreshGifts, levels, refreshLevels, reviewed, cart, intro, refresh]);
 
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>;
+}
+
+/** Раздел приложения включён в системе (по умолчанию — да). */
+export function useFeature() {
+  const { catalog } = useApp();
+  return (k: keyof Features) => catalog?.features?.[k] !== false;
+}
+/** Пробный урок открыт для записи (переключатель в системе). */
+export function useTrialOn() {
+  const { catalog } = useApp();
+  return catalog?.trial?.on !== false;
 }

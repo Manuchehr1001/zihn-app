@@ -2,8 +2,8 @@
 import { router } from 'expo-router';
 import { Linking, View } from 'react-native';
 
-import { TG_BOT, WA } from '@/lib/api';
-import { useApp } from '@/lib/app';
+import { contactsOf } from '@/lib/api';
+import { useApp, useFeature, useTrialOn } from '@/lib/app';
 import { fday } from '@/lib/fmt';
 import { OpeningBanner } from '@/screens/Opening';
 import { B, Btn, Card, H2, Icon, Mute, Rise, Section, T, Tap } from '@/ui/kit';
@@ -13,16 +13,20 @@ import { CourseCarousel, QuickGrid, ReviewsStrip, TrialBanner } from './parts';
 export default function GuestHome() {
   const { t, lang, catalog } = useApp();
   const news = (catalog?.news || []).slice(0, 2);
+  const on = useFeature(), trialOn = useTrialOn(), ct = contactsOf(catalog?.contacts);
   return (
     <>
-      <Rise><TrialBanner /></Rise>
+      {trialOn ? <Rise><TrialBanner /></Rise> : null}
       <Section label={t('tab_courses')} title={t('chooseCourse')} action={t('all')} onAction={() => router.navigate('/courses')} />
       <CourseCarousel />
       <Rise delay={80}><OpeningBanner compact dark onPress={() => router.push({ pathname: '/register', params: { mode: 'opening' } })} /></Rise>
       <QuickGrid items={[
-        { icon: 'bag', label: 'qShop', go: () => router.navigate('/shop') },
-        { icon: 'book', label: 'qLib', go: () => router.push('/library') },
-        { icon: 'spark', label: 'tab_feed', go: () => router.navigate('/feed') },
+        ...(on('shop') ? [{ icon: 'bag', label: 'qShop', go: () => router.navigate('/shop') } as const] : []),
+        ...(on('library') ? [{ icon: 'book', label: 'qLib', go: () => router.push('/library') } as const] : []),
+        ...(on('feed') ? [{ icon: 'spark', label: 'tab_feed', go: () => router.navigate('/feed') } as const] : []),
+        { icon: 'send', label: 'qBot', go: () => Linking.openURL(ct.tgUrl), color: '#229ED9' },
+        { icon: 'home', label: 'qSite', go: () => Linking.openURL(ct.site) },
+        { icon: 'chat', label: 'qContacts', go: () => router.push('/contacts') },
       ]} />
       <Tap onPress={() => router.push('/quiz')} label={t('quizBtn')}>
         <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
@@ -49,9 +53,10 @@ export default function GuestHome() {
       <Card>
         <B>{t('askH')}</B>
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
-          <Btn title="Telegram" onPress={() => Linking.openURL(TG_BOT)} style={{ flex: 1 }} />
-          <Btn kind="ghost" title="WhatsApp" onPress={() => Linking.openURL(WA)} style={{ flex: 1 }} />
+          <Btn title="Telegram" onPress={() => Linking.openURL(ct.tgUrl)} style={{ flex: 1 }} />
+          <Btn kind="ghost" title="WhatsApp" onPress={() => Linking.openURL(ct.wa)} style={{ flex: 1 }} />
         </View>
+        <Btn small kind="line" title={`${t('ctH')} →`} onPress={() => router.push('/contacts')} style={{ marginTop: 8 }} />
       </Card>
     </>
   );

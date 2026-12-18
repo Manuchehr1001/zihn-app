@@ -53,7 +53,10 @@ export default function Register() {
   const coupons = mode === 'course' ? (gifts?.coupons || []).filter((x) => x.status === 'new' && x.scratched) : [];
   const [cp, setCp] = useState<string>('');
   const ins = useSafeAreaInsets();
-  const courses = catalog?.courses || [];
+  const only = trial ? (catalog?.trial?.courses || []).map(Number) : [];
+  const courses = (catalog?.courses || []).filter((x: any) => !only.length || only.includes(Number(x.id)));
+  const terms = trial && catalog?.trial?.text ? loc(lang, catalog.trial.text) : '';
+  const closedTrial = trial && catalog?.trial?.on === false;
   const [cid, setCid] = useState<string>(course || (opening ? '' : String(courses[0]?.id || '')));
   const [name, setName] = useState(session && session.ui !== 'parent' && session.ui !== 'teacher' ? session.name : '');
   const [phone, setPhone] = useState('+992 ');
@@ -77,7 +80,7 @@ export default function Register() {
         p_guests: guests, p_note: [opening ? '' : (fmt === 'on' ? 'Онлайн' : 'Оффлайн'), coupon ? `🏷 Купон ${coupon.code} (−${coupon.pct}%)` : '', note.trim()].filter(Boolean).join(' · '),
         p_lang: lang, p_source: 'app',
       });
-      if (!r.ok) setErr(r.closed ? t('opClosed') : t('sendFail'));
+      if (!r.ok) setErr(r.closed ? (trial ? t('trialClosed') : t('opClosed')) : t('sendFail'));
       else setDone({ ticket: r.ticket, again: r.again });
     } catch (e) {
       setErr(e instanceof ApiError && /phone/.test(e.message) ? t('needPhone') : e instanceof ApiError && /name/.test(e.message) ? t('needName') : t('sendFail'));
@@ -110,6 +113,8 @@ export default function Register() {
         <Rise delay={80}><Card style={{ padding: 20, borderRadius: 26 }}>
           <B style={{ fontFamily: F.head, fontSize: 19, lineHeight: 25 }}>{opening ? t('opFormH') : trial ? t('trialFormH') : t('formH')}</B>
           {trial ? <Mute style={{ marginTop: 6, fontSize: 13.5 }}>{t('trialP')}</Mute> : null}
+          {terms ? <Text style={{ marginTop: 8, fontFamily: F.semi, color: C.lime, fontSize: 14 }}>📌 {terms}</Text> : null}
+          {closedTrial ? <Text style={{ marginTop: 10, fontFamily: F.semi, color: C.coral, fontSize: 14 }}>{t('trialClosed')}</Text> : null}
           {!opening ? (
             <Field label={t('tab_courses')}>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -165,7 +170,7 @@ export default function Register() {
             <TextInput value={note} onChangeText={setNote} multiline style={[field, { minHeight: 96, paddingTop: 12, textAlignVertical: 'top' }]} accessibilityLabel={t('note')} />
           </Field>
           {err ? <Text style={{ color: C.coral, fontFamily: F.semi, marginTop: 12 }}>{err}</Text> : null}
-          <Btn title={opening ? t('opBtn') : trial ? t('trialBtn') : t('send')} onPress={submit} busy={busy} style={{ marginTop: 18 }} />
+          <Btn title={opening ? t('opBtn') : trial ? t('trialBtn') : t('send')} onPress={submit} busy={busy} disabled={closedTrial} style={{ marginTop: 18 }} />
         </Card></Rise>
         {opening ? (
           <Card style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
