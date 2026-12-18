@@ -37,6 +37,6 @@ if 'apple-touch-icon' not in s:
 open(p, 'w', encoding='utf-8').write(s)
 PY
 # в сайт кладём только нужные веса шрифтов
-find dist -name '*.ttf' | grep -vE 'Gelasio_700Bold_Italic|JetBrainsMono_(500Medium|700Bold)|Onest_(400Regular|500Medium|600SemiBold|700Bold|800ExtraBold|900Black)|Unbounded_(600SemiBold|700Bold|800ExtraBold)' | xargs rm -f
+find dist -name '*.ttf' | grep -vE '(Gelasio_700Bold_Italic|JetBrainsMono_(500Medium|700Bold)|Onest_(400Regular|500Medium|600SemiBold|700Bold|800ExtraBold|900Black)|Unbounded_(600SemiBold|700Bold|800ExtraBold))\.[0-9a-f]*\.?ttf$' | xargs rm -f
 rm -rf "$SITE/app" && cp -r dist "$SITE/app"
 echo "Готово: $SITE/app"
