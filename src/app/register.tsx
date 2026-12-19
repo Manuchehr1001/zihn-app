@@ -9,14 +9,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ApiError, rpc } from '@/lib/api';
 import { useApp } from '@/lib/app';
 import { cname, fdate, loc } from '@/lib/fmt';
-import { OpeningBanner } from '@/screens/Opening';
 import { B, BackBar, Btn, Card, Chip, Glow, H1, Icon, inputStyle, Label, Mute, Rise, Tap, T } from '@/ui/kit';
 import { C, F } from '@/ui/theme';
 
 const field = { ...inputStyle, backgroundColor: C.bg } as const;
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
-  return <View style={{ marginTop: 12 }}><Text style={{ fontFamily: F.body, fontSize: 14, color: C.mute, marginBottom: 6 }}>{label}</Text>{children}</View>;
+  return <View style={{ marginTop: 10 }}><Text style={{ fontFamily: F.body, fontSize: 13.5, color: C.mute, marginBottom: 5 }}>{label}</Text>{children}</View>;
 }
 
 function Ticket({ n, name, again }: { n: number; name: string; again: boolean }) {
@@ -109,10 +108,10 @@ export default function Register() {
       <ScrollView contentContainerStyle={pad} keyboardShouldPersistTaps="handled">
         <Glow size={380} style={{ top: -120, right: -160 }} opacity={0.18} />
         <BackBar onBack={() => router.back()} />
-        {opening ? <Rise><OpeningBanner dark /></Rise> : null}
-        <Rise delay={80}><Card style={{ padding: 20, borderRadius: 26 }}>
-          <B style={{ fontFamily: F.head, fontSize: 19, lineHeight: 25 }}>{opening ? t('opFormH') : trial ? t('trialFormH') : t('formH')}</B>
-          {trial ? <Mute style={{ marginTop: 6, fontSize: 13.5 }}>{t('trialP')}</Mute> : null}
+        <Rise delay={80}><Card style={{ padding: 18, borderRadius: 26 }}>
+          <B style={{ fontFamily: F.head, fontSize: 19, lineHeight: 25 }}>{opening ? '🎉 ' + t('opFormH') : trial ? t('trialFormH') : t('formH')}</B>
+          {opening ? <Text style={{ marginTop: 6, fontFamily: F.semi, color: C.lime, fontSize: 13.5 }}>
+            {catalog?.opening?.date ? `${t('opWhen')}: ${fdate(lang, catalog.opening.date)}${catalog.opening.time ? ', ' + catalog.opening.time : ''}` : t('opSoon')}</Text> : null}
           {terms ? <Text style={{ marginTop: 8, fontFamily: F.semi, color: C.lime, fontSize: 14 }}>📌 {terms}</Text> : null}
           {closedTrial ? <Text style={{ marginTop: 10, fontFamily: F.semi, color: C.coral, fontSize: 14 }}>{t('trialClosed')}</Text> : null}
           {!opening ? (
@@ -128,38 +127,37 @@ export default function Register() {
           <Field label={t('yourPhone')}>
             <TextInput value={phone} onChangeText={setPhone} keyboardType="phone-pad" autoComplete="tel" style={field} accessibilityLabel={t('yourPhone')} />
           </Field>
-          {/* главная кнопка — сразу после имени и телефона; остальное необязательно */}
-          {err ? <Text style={{ color: C.coral, fontFamily: F.semi, marginTop: 12 }}>{err}</Text> : null}
-          <Btn title={opening ? t('opBtn') : trial ? t('trialBtn') : t('send')} onPress={submit} busy={busy} disabled={closedTrial} style={{ marginTop: 16 }} />
-          <Label style={{ marginTop: 22 }}>{t('optH')}</Label>
-          {opening ? (
+          <View style={{ flexDirection: 'row', gap: 14, flexWrap: 'wrap' }}>
+            <Field label={t('whoStudies')}>
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                <Chip title={t('me')} on={who === 'self'} onPress={() => setWho('self')} />
+                <Chip title={t('child')} on={who === 'child'} onPress={() => setWho('child')} />
+              </View>
+            </Field>
+            {opening ? (
             <Field label={t('guests')}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                <Tap label="−" onPress={() => setGuests(Math.max(1, guests - 1))} style={{ width: 48, height: 48, borderRadius: 12, borderWidth: 1, borderColor: C.line, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center' }}><T style={{ fontSize: 22 }}>−</T></Tap>
+                <Tap label="−" onPress={() => setGuests(Math.max(1, guests - 1))} style={{ width: 42, height: 42, borderRadius: 12, borderWidth: 1, borderColor: C.line, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center' }}><T style={{ fontSize: 22 }}>−</T></Tap>
                 <Text style={{ fontFamily: F.mono, fontSize: 22, color: C.lime, minWidth: 30, textAlign: 'center' }}>{guests}</Text>
-                <Tap label="+" onPress={() => setGuests(Math.min(10, guests + 1))} style={{ width: 48, height: 48, borderRadius: 12, borderWidth: 1, borderColor: C.line, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center' }}><T style={{ fontSize: 22 }}>+</T></Tap>
+                <Tap label="+" onPress={() => setGuests(Math.min(10, guests + 1))} style={{ width: 42, height: 42, borderRadius: 12, borderWidth: 1, borderColor: C.line, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center' }}><T style={{ fontSize: 22 }}>+</T></Tap>
               </View>
             </Field>
-          ) : trial ? null : (
-            <Field label={t('format')}>
-              <View style={{ flexDirection: 'row', gap: 8 }}>
-                <Chip title={t('fmtOff')} on={fmt === 'off'} onPress={() => setFmt('off')} />
-                <Chip title={t('fmtOn')} on={fmt === 'on'} onPress={() => setFmt('on')} />
-              </View>
-            </Field>
-          )}
-          <Field label={t('whoStudies')}>
-            <View style={{ flexDirection: 'row', gap: 8 }}>
-              <Chip title={t('me')} on={who === 'self'} onPress={() => setWho('self')} />
-              <Chip title={t('child')} on={who === 'child'} onPress={() => setWho('child')} />
-            </View>
-          </Field>
+            ) : null}
+            {!opening && !trial ? (
+              <Field label={t('format')}>
+                <View style={{ flexDirection: 'row', gap: 8 }}>
+                  <Chip title={t('fmtOff')} on={fmt === 'off'} onPress={() => setFmt('off')} />
+                  <Chip title={t('fmtOn')} on={fmt === 'on'} onPress={() => setFmt('on')} />
+                </View>
+              </Field>
+            ) : null}
+          </View>
           {opening ? (
             <Field label={t('interest')}>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                {courses.map((x: any) => <Chip key={x.id} title={cname(lang, x)} on={String(x.id) === cid} onPress={() => setCid(String(x.id) === cid ? '' : String(x.id))} />)}
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
                 <Chip title={t('notSure')} on={!cid} onPress={() => setCid('')} />
-              </View>
+                {courses.map((x: any) => <Chip key={x.id} title={cname(lang, x)} on={String(x.id) === cid} onPress={() => setCid(String(x.id) === cid ? '' : String(x.id))} />)}
+              </ScrollView>
             </Field>
           ) : null}
           {coupons.length ? (
@@ -171,9 +169,10 @@ export default function Register() {
             </Field>
           ) : null}
           <Field label={t('note')}>
-            <TextInput value={note} onChangeText={setNote} multiline style={[field, { minHeight: 96, paddingTop: 12, textAlignVertical: 'top' }]} accessibilityLabel={t('note')} />
+            <TextInput value={note} onChangeText={setNote} multiline style={[field, { minHeight: 54, paddingTop: 15, textAlignVertical: 'top' }]} accessibilityLabel={t('note')} />
           </Field>
-          <Btn kind="ghost" title={opening ? t('opBtn') : trial ? t('trialBtn') : t('send')} onPress={submit} busy={busy} disabled={closedTrial} style={{ marginTop: 18 }} />
+          {err ? <Text style={{ color: C.coral, fontFamily: F.semi, marginTop: 12 }}>{err}</Text> : null}
+          <Btn title={opening ? t('opBtn') : trial ? t('trialBtn') : t('send')} onPress={submit} busy={busy} disabled={closedTrial} style={{ marginTop: 16 }} />
         </Card></Rise>
         {opening ? (
           <Card style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>

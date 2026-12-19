@@ -50,7 +50,6 @@ export default function Trial() {
         <Label style={{ marginTop: 8 }}>{t('tab_courses')}</Label>
         <CourseCarousel />
         {catalog?.reviews?.length ? <><Label style={{ marginTop: 8 }}>{t('feedReviews')}</Label><ReviewsStrip /></> : null}
-        <Btn title={off ? t('ctH') : `🎓 ${t('trialBtn')}`} onPress={go} />
       </ScrollView>
 
     </View>

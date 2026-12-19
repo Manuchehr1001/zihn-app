@@ -58,7 +58,6 @@ export default function Course() {
         </Card>
       ) : null}
       <Mute style={{ fontSize: 13 }}>{t('priceNote')}</Mute>
-      <Btn title={t('enroll')} onPress={() => go(false)} />
     </ScrollView>
   );
 }

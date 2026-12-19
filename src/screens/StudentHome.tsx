@@ -9,7 +9,7 @@ import { cname, fdate, money, when } from '@/lib/fmt';
 import { activeEnr, attStats, avgGrade, byId, courseOf, nextLessons, payInfo, todayTJ } from '@/lib/model';
 import { B, Bar, Btn, Card, Glow, H2, Icon, IconTile, Label, Mute, Num, Ring, Rise, Section, T, Tap } from '@/ui/kit';
 import { C, F } from '@/ui/theme';
-import { GiftCard, MainTiles, QuickGrid, ReviewSheet, TrialBanner } from './parts';
+import { GiftCard, MainMenu, QuickGrid, ReviewSheet, TrialPill } from './parts';
 
 export function LevelCard() {
   const { me, t, L, session } = useApp();
@@ -58,17 +58,17 @@ export default function StudentHome() {
   const [rv, setRv] = useState(false);
   const on = useFeature(), trialOn = useTrialOn();
 
-  // сначала главное (расписание, оценки, домашка, оплата, сертификаты), потом уровень, подарки и остальное
+  // уровень, сразу под ним меню главного (расписание, оценки, домашка, оплата, сертификаты), затем пробный урок
   return (
     <>
+      <LevelCard />
+      <MainMenu sid={sid} />
       {!enrolled ? (
         <>
+          {trialOn ? <TrialPill /> : null}
           <Card accent={C.mint}><Mute style={{ color: C.mint, fontFamily: F.semi }}>{t('notEnrolled')}</Mute></Card>
-          {trialOn ? <TrialBanner /> : null}
         </>
       ) : null}
-      <Section label={t('mainH')} />
-      <MainTiles sid={sid} />
       {enrolled ? (
         <Rise delay={120}>
           <Card>
@@ -94,7 +94,6 @@ export default function StudentHome() {
           </Card>
         </Rise>
       ) : null}
-      <LevelCard />
       {on('gifts') ? <GiftCard /> : null}
       <Section label={t('more')} />
       <QuickGrid items={[

@@ -2,16 +2,16 @@
 // баннер пробного урока, карточка подарков.
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Modal, ScrollView, Text, TextInput, View } from 'react-native';
+import { Animated, Modal, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { rpc } from '@/lib/api';
 import { useApp, type Review } from '@/lib/app';
-import { cname, fday, loc, money, when } from '@/lib/fmt';
-import { activeEnr, avgGrade, nextLessons, payInfo, todayTJ } from '@/lib/model';
+import { cname, fday, loc } from '@/lib/fmt';
+import { activeEnr, nextLessons, payInfo, todayTJ } from '@/lib/model';
 import type { Key } from '@/lib/i18n';
 import { GiftBox, Float } from '@/ui/art';
-import { Avatar, B, Bar, Btn, Card, Glow, H2, Icon, IconTile, inputStyle, Label, Mute, Rise, Stars, T, Tap, type IconName } from '@/ui/kit';
+import { Avatar, B, Bar, Btn, Card, Glow, H2, Icon, IconTile, inputStyle, Label, Mute, Rise, Stars, T, Tap, usePulse, type IconName } from '@/ui/kit';
 import { C, F } from '@/ui/theme';
 
 export type Quick = { icon: IconName; label: Key; go: () => void; color?: string; badge?: number };
@@ -179,41 +179,68 @@ export function GiftCard() {
   );
 }
 
-/** «Главное» для студента и родителя: расписание, оценки, домашка, оплата, сертификаты — первым экраном, крупно. */
-export function MainTiles({ sid }: { sid: number }) {
-  const { db, t, lang } = useApp();
+/** Меню «Главное» для студента и родителя: 5 нужных разделов в одну строку, с отметками (долг, задания, урок сегодня). */
+export function MainMenu({ sid }: { sid: number }) {
+  const { db, t } = useApp();
   const today = todayTJ();
   const next = nextLessons(db, sid, 1)[0];
-  const avg = avgGrade(db, sid);
   const gids = new Set(activeEnr(db, sid).map((e) => e.groupId));
   const hwLeft = db.hw.filter((h) => gids.has(h.groupId) && !db.subs.some((x) => x.hwId === h.id && x.studentId === sid)).length;
-  const late = db.hw.some((h) => gids.has(h.groupId) && h.due < today && !db.subs.some((x) => x.hwId === h.id && x.studentId === sid));
-  const pis = db.enr.filter((e) => e.studentId === sid).map((e) => payInfo(db, e)).filter((p) => p && p.state !== 'closed');
-  const debt = pis.reduce((a, p) => a + (p!.state === 'over' ? p!.amount : 0), 0);
+  const debt = db.enr.filter((e) => e.studentId === sid).some((e) => payInfo(db, e)?.state === 'over');
   const certs = db.certs.filter((c) => String(c.studentId) === String(sid)).length;
   const my = (tab: string) => router.push({ pathname: '/my', params: { tab } });
-  const nx = next ? when(t, lang, next.d, next.g.time) : null;
-  const tiles: { icon: IconName; title: string; value: string; color?: string; go: () => void; wide?: boolean }[] = [
-    { icon: 'calendar', title: t('mSched'), value: nx ? `${nx.day}, ${next!.g.time}` : t('mNoLesson'), color: nx?.soon ? C.lime : undefined, go: () => my('sched'), wide: true },
-    { icon: 'chart', title: t('mGrades'), value: avg == null ? t('mNoGrades') : t('mAvg', { n: avg }), color: avg != null ? C.mint : undefined, go: () => my('grades') },
-    { icon: 'tasks', title: t('mHw'), value: hwLeft ? t('mHwN', { n: hwLeft }) : t('mHw0'), color: late ? C.coral : hwLeft ? C.amber : C.mint, go: () => my('hw') },
-    { icon: 'card', title: t('mPay'), value: debt ? t('mPayDebt', { s: money(debt, t('som')) }) : t('mPayOk'), color: debt ? C.coral : C.mint, go: () => my('pay') },
-    { icon: 'cert', title: t('mCerts'), value: certs ? t('mCertsN', { n: certs }) : t('mCerts0'), color: certs ? C.gold : undefined, go: () => router.push('/certs') },
+  const items: { icon: IconName; label: string; go: () => void; badge?: string | number; warn?: boolean }[] = [
+    { icon: 'calendar', label: t('mSched'), go: () => my('sched'), badge: next?.d === today ? '•' : undefined },
+    { icon: 'chart', label: t('mGrades'), go: () => my('grades') },
+    { icon: 'tasks', label: t('mHw'), go: () => my('hw'), badge: hwLeft || undefined },
+    { icon: 'card', label: t('mPay'), go: () => my('pay'), badge: debt ? '!' : undefined, warn: debt },
+    { icon: 'cert', label: t('mnCerts'), go: () => router.push('/certs'), badge: certs || undefined },
   ];
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-      {tiles.map((x, i) => (
-        <Rise key={x.title} delay={i * 40} style={{ width: x.wide ? '100%' : '47%', flexGrow: 1 }}>
-          <Tap onPress={x.go} label={x.title} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 22, backgroundColor: C.bg2,
-            borderWidth: 1, borderColor: x.color === C.coral ? C.coral : C.line, minHeight: 72 }}>
-            <IconTile name={x.icon} size={38} color={x.wide ? C.lime : C.bg3} ink={x.wide ? C.limeInk : C.lime} />
-            <View style={{ flex: 1 }}>
-              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ fontFamily: F.bold, fontSize: 14.5, color: C.ink }}>{x.title}</Text>
-              <Text numberOfLines={1} style={{ fontFamily: F.semi, fontSize: 12.5, color: x.color || C.soft, marginTop: 2 }}>{x.value}</Text>
+    <View style={{ flexDirection: 'row', gap: 2, paddingVertical: 8, paddingHorizontal: 4, borderRadius: 26, backgroundColor: C.bg2, borderWidth: 1, borderColor: C.line }}>
+      {items.map((x, i) => (
+        <Rise key={x.label} delay={i * 50} style={{ flex: 1 }}>
+          <Tap onPress={x.go} label={x.label} style={{ alignItems: 'center', gap: 6, paddingVertical: 8, borderRadius: 18 }}>
+            <View style={{ width: 46, height: 46, borderRadius: 16, backgroundColor: x.warn ? C.coral : C.bg3, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name={x.icon} size={21} color={x.warn ? '#fff' : C.lime} width={2.2} />
+              {x.badge != null ? (
+                <View style={{ position: 'absolute', top: -4, right: -6, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: x.warn ? C.ink : C.lime, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: C.bg2 }}>
+                  <Text style={{ fontFamily: F.bold, fontSize: 10, color: x.warn ? C.coral : C.limeInk }}>{x.badge}</Text>
+                </View>
+              ) : null}
             </View>
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ fontFamily: F.semi, fontSize: 10.5, color: C.soft }}>{x.label}</Text>
           </Tap>
         </Rise>
       ))}
     </View>
+  );
+}
+
+/** Пробный урок — компактный «билет»: тёмная карточка с лаймовым краем, пульсирующий значок и стрелка. */
+export function TrialPill() {
+  const { t } = useApp();
+  const v = usePulse(2200);
+  return (
+    <Tap onPress={() => router.push('/trial')} label={t('trialBtn')}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, paddingRight: 12, borderRadius: 24, backgroundColor: C.bg3,
+        borderWidth: 1, borderColor: C.lime, overflow: 'hidden' }}>
+        <Glow size={200} style={{ left: -80, top: -90 }} opacity={0.25} />
+        <View style={{ width: 52, height: 52, alignItems: 'center', justifyContent: 'center' }}>
+          <Animated.View style={{ position: 'absolute', width: 52, height: 52, borderRadius: 26, backgroundColor: C.lime, opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.15, 0.4] }),
+            transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1.12] }) }] }} />
+          <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 19 }}>🎓</Text></View>
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={{ fontFamily: F.monoM, fontSize: 10.5, letterSpacing: 1.2, color: C.lime }}>{t('trialL').toUpperCase()}</Text>
+          <Text style={{ fontFamily: F.head, fontSize: 17, lineHeight: 22, color: C.ink, marginTop: 3 }}>
+            {t('sl4A')}<Text style={{ fontFamily: F.serif, color: C.lime, fontSize: 19 }}>{t('sl4B')}</Text>
+          </Text>
+        </View>
+        <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="next" size={20} color={C.limeInk} width={2.6} />
+        </View>
+      </View>
+    </Tap>
   );
 }

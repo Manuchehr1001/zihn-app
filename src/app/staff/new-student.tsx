@@ -108,9 +108,6 @@ export default function NewStudent() {
         <View style={{ flex: 1 }}><Field label={t('last')}><TextInput value={f.last} onChangeText={set('last')} style={inputStyle} accessibilityLabel={t('last')} /></Field></View>
       </View>
       <Field label={t('ldPhone')}><TextInput value={f.phone} onChangeText={set('phone')} keyboardType="phone-pad" style={inputStyle} accessibilityLabel={t('ldPhone')} /></Field>
-      {/* кнопка — сразу под главными полями, чтобы не искать её внизу */}
-      {err ? <Note text={err} color={C.coral} /> : null}
-      <Btn title={t('nsSave')} onPress={save} busy={busy} />
       <Field label={t('nsGroup')}>
         <View style={{ gap: 8 }}>
           {groups.length ? groups.map((g) => {
@@ -134,6 +131,7 @@ export default function NewStudent() {
           {SRC.map((x) => <Chip key={x} title={t(('src_' + x) as Key)} on={f.src === x} onPress={() => set('src')(x)} />)}
         </View>
       </Field>
+      {err ? <Note text={err} color={C.coral} /> : null}
       <Btn title={t('nsSave')} onPress={save} busy={busy} />
     </>,
   );
