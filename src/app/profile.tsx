@@ -56,7 +56,8 @@ export default function Profile() {
   const label = (k: string) => t((k === 'phone' ? 'yourPhone' : k) as any);
 
   return (
-    <Page bottom={40} header={<BackBar title={t('profile')} onBack={() => router.back()} />}>
+    <Page bottom={40} header={<BackBar title={t('profile')} onBack={() => router.back()}
+      right={session ? <Tap onPress={() => router.push('/password')} label={t('pwH')} style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: C.bg2, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' }}><Icon name="key" size={19} color={C.lime} /></Tap> : null} />}>
       {session ? (
         <Rise>
           <View style={{ alignItems: 'center', gap: 8, paddingVertical: 10, overflow: 'visible' }}>
@@ -77,6 +78,8 @@ export default function Profile() {
           </View>
         </Rise>
       ) : null}
+      {session ? <Btn kind="line" small icon="key" title={t('pwH')} onPress={() => router.push('/password')} style={{ alignSelf: 'center' }} /> : null}
+      {session?.ui === 'staff' ? <Btn small icon="home" title={t('tab_panel')} onPress={() => router.navigate('/home')} style={{ alignSelf: 'center' }} /> : null}
       {msg ? <Text style={{ textAlign: 'center', fontFamily: F.semi, color: msg === t('savedOk') ? C.mint : C.coral }}>{msg}</Text> : null}
 
       {student ? (

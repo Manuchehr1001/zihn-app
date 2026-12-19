@@ -16,6 +16,7 @@ export default function Course() {
   const c: any = (catalog?.courses || []).find((x: any) => String(x.id) === String(id));
   if (!c) return <View style={{ flex: 1, backgroundColor: C.bg }} />;
   const s = c.site || {}, prog: string[] = (s.prog && (s.prog[lang]?.length ? s.prog[lang] : s.prog.ru)) || [];
+  const trialOk = catalog?.trial?.on !== false && (!(catalog?.trial?.courses || []).length || (catalog?.trial?.courses || []).includes(Number(c.id)));
   const go = (opening: boolean) => router.push({ pathname: '/register', params: opening ? { mode: 'opening', course: String(c.id) } : { mode: 'course', course: String(c.id) } });
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ padding: 18, paddingTop: ins.top + 10, paddingBottom: ins.bottom + 30, gap: 12 }}>
@@ -25,6 +26,12 @@ export default function Course() {
         <Text style={{ fontFamily: F.headX, fontSize: 22, lineHeight: 28, color: C.limeInk, marginTop: 6 }}>{cname(lang, c)}</Text>
         <Text style={{ fontFamily: F.med, color: C.limeInk, marginTop: 8, fontSize: 15, lineHeight: 21 }}>{loc(lang, s.desc)}</Text>
       </Card>
+      {/* запись — сразу под названием курса, чтобы было видно, куда нажать */}
+      {trialOk ? <Btn title={`🎓 ${t('trialBtn')}`} onPress={() => router.push({ pathname: '/register', params: { mode: 'trial', course: String(c.id) } })} /> : null}
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        <Btn kind={trialOk ? 'ghost' : 'main'} title={t('enroll')} onPress={() => go(false)} style={{ flex: 1 }} />
+        {catalog?.opening?.open !== false ? <Btn kind="line" title={`🎉 ${t('opLabel')}`} onPress={() => go(true)} style={{ flex: 1 }} /> : null}
+      </View>
       <Card>
         {s.who ? <><Label>{t('forWho')}</Label><T style={{ marginTop: 4 }}>{loc(lang, s.who)}</T></> : null}
         <View style={{ flexDirection: 'row', gap: 16, marginTop: s.who ? 14 : 0, flexWrap: 'wrap' }}>
@@ -51,10 +58,7 @@ export default function Course() {
         </Card>
       ) : null}
       <Mute style={{ fontSize: 13 }}>{t('priceNote')}</Mute>
-      {catalog?.trial?.on !== false && (!(catalog?.trial?.courses || []).length || (catalog?.trial?.courses || []).includes(Number(c.id)))
-        ? <Btn title={`🎓 ${t('trialBtn')}`} onPress={() => router.push({ pathname: '/register', params: { mode: 'trial', course: String(c.id) } })} /> : null}
-      <Btn kind="ghost" title={t('enroll')} onPress={() => go(false)} />
-      <Btn kind="line" title={`${t('opLabel')}: ${t('opBtn').toLowerCase()}`} onPress={() => go(true)} />
+      <Btn title={t('enroll')} onPress={() => go(false)} />
     </ScrollView>
   );
 }

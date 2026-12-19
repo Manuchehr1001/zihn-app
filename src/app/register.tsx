@@ -109,7 +109,7 @@ export default function Register() {
       <ScrollView contentContainerStyle={pad} keyboardShouldPersistTaps="handled">
         <Glow size={380} style={{ top: -120, right: -160 }} opacity={0.18} />
         <BackBar onBack={() => router.back()} />
-        {opening ? <Rise><OpeningBanner /></Rise> : null}
+        {opening ? <Rise><OpeningBanner dark /></Rise> : null}
         <Rise delay={80}><Card style={{ padding: 20, borderRadius: 26 }}>
           <B style={{ fontFamily: F.head, fontSize: 19, lineHeight: 25 }}>{opening ? t('opFormH') : trial ? t('trialFormH') : t('formH')}</B>
           {trial ? <Mute style={{ marginTop: 6, fontSize: 13.5 }}>{t('trialP')}</Mute> : null}
@@ -128,6 +128,10 @@ export default function Register() {
           <Field label={t('yourPhone')}>
             <TextInput value={phone} onChangeText={setPhone} keyboardType="phone-pad" autoComplete="tel" style={field} accessibilityLabel={t('yourPhone')} />
           </Field>
+          {/* главная кнопка — сразу после имени и телефона; остальное необязательно */}
+          {err ? <Text style={{ color: C.coral, fontFamily: F.semi, marginTop: 12 }}>{err}</Text> : null}
+          <Btn title={opening ? t('opBtn') : trial ? t('trialBtn') : t('send')} onPress={submit} busy={busy} disabled={closedTrial} style={{ marginTop: 16 }} />
+          <Label style={{ marginTop: 22 }}>{t('optH')}</Label>
           {opening ? (
             <Field label={t('guests')}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -169,8 +173,7 @@ export default function Register() {
           <Field label={t('note')}>
             <TextInput value={note} onChangeText={setNote} multiline style={[field, { minHeight: 96, paddingTop: 12, textAlignVertical: 'top' }]} accessibilityLabel={t('note')} />
           </Field>
-          {err ? <Text style={{ color: C.coral, fontFamily: F.semi, marginTop: 12 }}>{err}</Text> : null}
-          <Btn title={opening ? t('opBtn') : trial ? t('trialBtn') : t('send')} onPress={submit} busy={busy} disabled={closedTrial} style={{ marginTop: 18 }} />
+          <Btn kind="ghost" title={opening ? t('opBtn') : trial ? t('trialBtn') : t('send')} onPress={submit} busy={busy} disabled={closedTrial} style={{ marginTop: 18 }} />
         </Card></Rise>
         {opening ? (
           <Card style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>

@@ -15,13 +15,14 @@ export default function Trial() {
   const { t, catalog, lang } = useApp();
   const off = catalog?.trial?.on === false, terms = catalog?.trial?.text ? loc(lang, catalog.trial.text) : '';
   const ins = useSafeAreaInsets();
+  const go = () => (off ? router.push('/contacts') : router.push({ pathname: '/register', params: { mode: 'trial' } }));
   const steps: [Key, Key][] = [['trialS1', 'trialS1p'], ['trialS2', 'trialS2p'], ['trialS3', 'trialS3p'], ['trialS4', 'trialS4p']];
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <ScrollView contentContainerStyle={{ padding: 20, paddingTop: ins.top + 8, paddingBottom: ins.bottom + 110, gap: 16, maxWidth: 620, width: '100%', alignSelf: 'center' }}>
+      <ScrollView contentContainerStyle={{ padding: 20, paddingTop: ins.top + 8, paddingBottom: ins.bottom + 30, gap: 16, maxWidth: 620, width: '100%', alignSelf: 'center' }}>
         <Glow size={460} style={{ top: -100, right: -200 }} opacity={0.22} />
         <BackBar onBack={() => router.back()} />
-        <View style={{ alignItems: 'center' }}><ArtTrial size={220} /></View>
+        <View style={{ alignItems: 'center' }}><ArtTrial size={150} /></View>
         <Rise>
           <Label>{t('trialL')}</Label>
           <Text style={{ fontFamily: F.head, fontSize: 32, lineHeight: 38, color: C.ink, marginTop: 8, letterSpacing: -0.8 }}>
@@ -31,6 +32,8 @@ export default function Trial() {
           {terms ? <Text style={{ marginTop: 10, fontFamily: F.semi, color: C.lime, fontSize: 15 }}>📌 {terms}</Text> : null}
           {off ? <Text style={{ marginTop: 10, fontFamily: F.semi, color: C.coral, fontSize: 15 }}>{t('trialClosed')}</Text> : null}
         </Rise>
+        {/* записаться — сразу, без прокрутки вниз */}
+        <Btn title={off ? t('ctH') : `🎓 ${t('trialBtn')}`} onPress={go} />
         {steps.map(([h, p], i) => (
           <Rise key={h} delay={100 + i * 80}>
             <Card style={{ flexDirection: 'row', gap: 14, alignItems: 'flex-start' }}>
@@ -47,10 +50,9 @@ export default function Trial() {
         <Label style={{ marginTop: 8 }}>{t('tab_courses')}</Label>
         <CourseCarousel />
         {catalog?.reviews?.length ? <><Label style={{ marginTop: 8 }}>{t('feedReviews')}</Label><ReviewsStrip /></> : null}
+        <Btn title={off ? t('ctH') : `🎓 ${t('trialBtn')}`} onPress={go} />
       </ScrollView>
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 16, paddingBottom: ins.bottom + 16, backgroundColor: 'rgba(4,19,13,0.94)', borderTopWidth: 1, borderTopColor: C.line }}>
-        <Btn title={off ? t('ctH') : t('trialBtn')} onPress={() => (off ? router.push('/contacts') : router.push({ pathname: '/register', params: { mode: 'trial' } }))} style={{ maxWidth: 580, width: '100%', alignSelf: 'center' }} />
-      </View>
+
     </View>
   );
 }

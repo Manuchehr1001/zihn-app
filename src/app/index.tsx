@@ -71,7 +71,7 @@ export default function Welcome() {
   const ins = useSafeAreaInsets();
   useEffect(() => { if (role) router.replace('/home'); }, [role]);
   if (!intro && !sessions.length) return <Slides onDone={() => setIntro(true)} />;
-  const go = (r: 'student' | 'parent' | 'teacher') => router.push({ pathname: '/login', params: { role: r } });
+  const go = (r: 'student' | 'parent' | 'teacher' | 'staff') => router.push({ pathname: '/login', params: { role: r } });
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ flexGrow: 1, padding: 24, paddingTop: ins.top + 24, paddingBottom: ins.bottom + 28, maxWidth: 560, width: '100%', alignSelf: 'center' }}>
       <Glow size={460} style={{ top: -120, right: -200 }} opacity={0.2} />
@@ -103,6 +103,7 @@ export default function Welcome() {
             <Btn kind="line" title={t('iParent')} onPress={() => go('parent')} style={{ flex: 1 }} />
             <Btn kind="line" title={t('iTeacher')} onPress={() => go('teacher')} style={{ flex: 1 }} />
           </View>
+          <Btn kind="line" icon="key" title={t('iStaff')} onPress={() => go('staff')} />
           <Btn kind="line" title={`${t('iGuest')}  →`} onPress={enterGuest} />
         </View>
       </Rise>

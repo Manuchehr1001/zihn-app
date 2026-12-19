@@ -11,14 +11,14 @@ import { C, F } from '@/ui/theme';
 
 export default function Login() {
   const { role: r } = useLocalSearchParams<{ role: UiRole }>();
-  const role: UiRole = r === 'parent' || r === 'teacher' ? r : 'student';
+  const role: UiRole = r === 'parent' || r === 'teacher' || r === 'staff' ? r : 'student';
   const { t, login } = useApp();
   const ins = useSafeAreaInsets();
   const [lg, setLg] = useState('');
   const [pw, setPw] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
-  const roleName = t(role === 'parent' ? 'iParent' : role === 'teacher' ? 'iTeacher' : 'iStudent');
+  const roleName = t(role === 'parent' ? 'iParent' : role === 'teacher' ? 'iTeacher' : role === 'staff' ? 'iStaff' : 'iStudent');
 
   const submit = async () => {
     if (!lg.trim() || !pw) { setErr(t('badLogin')); return; }

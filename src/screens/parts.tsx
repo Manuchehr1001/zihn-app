@@ -7,7 +7,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { rpc } from '@/lib/api';
 import { useApp, type Review } from '@/lib/app';
-import { cname, fday, loc } from '@/lib/fmt';
+import { cname, fday, loc, money, when } from '@/lib/fmt';
+import { activeEnr, avgGrade, nextLessons, payInfo, todayTJ } from '@/lib/model';
 import type { Key } from '@/lib/i18n';
 import { GiftBox, Float } from '@/ui/art';
 import { Avatar, B, Bar, Btn, Card, Glow, H2, Icon, IconTile, inputStyle, Label, Mute, Rise, Stars, T, Tap, type IconName } from '@/ui/kit';
@@ -175,5 +176,44 @@ export function GiftCard() {
         <Icon name="next" color={C.lime} />
       </Card>
     </Tap>
+  );
+}
+
+/** «Главное» для студента и родителя: расписание, оценки, домашка, оплата, сертификаты — первым экраном, крупно. */
+export function MainTiles({ sid }: { sid: number }) {
+  const { db, t, lang } = useApp();
+  const today = todayTJ();
+  const next = nextLessons(db, sid, 1)[0];
+  const avg = avgGrade(db, sid);
+  const gids = new Set(activeEnr(db, sid).map((e) => e.groupId));
+  const hwLeft = db.hw.filter((h) => gids.has(h.groupId) && !db.subs.some((x) => x.hwId === h.id && x.studentId === sid)).length;
+  const late = db.hw.some((h) => gids.has(h.groupId) && h.due < today && !db.subs.some((x) => x.hwId === h.id && x.studentId === sid));
+  const pis = db.enr.filter((e) => e.studentId === sid).map((e) => payInfo(db, e)).filter((p) => p && p.state !== 'closed');
+  const debt = pis.reduce((a, p) => a + (p!.state === 'over' ? p!.amount : 0), 0);
+  const certs = db.certs.filter((c) => String(c.studentId) === String(sid)).length;
+  const my = (tab: string) => router.push({ pathname: '/my', params: { tab } });
+  const nx = next ? when(t, lang, next.d, next.g.time) : null;
+  const tiles: { icon: IconName; title: string; value: string; color?: string; go: () => void; wide?: boolean }[] = [
+    { icon: 'calendar', title: t('mSched'), value: nx ? `${nx.day}, ${next!.g.time}` : t('mNoLesson'), color: nx?.soon ? C.lime : undefined, go: () => my('sched'), wide: true },
+    { icon: 'chart', title: t('mGrades'), value: avg == null ? t('mNoGrades') : t('mAvg', { n: avg }), color: avg != null ? C.mint : undefined, go: () => my('grades') },
+    { icon: 'tasks', title: t('mHw'), value: hwLeft ? t('mHwN', { n: hwLeft }) : t('mHw0'), color: late ? C.coral : hwLeft ? C.amber : C.mint, go: () => my('hw') },
+    { icon: 'card', title: t('mPay'), value: debt ? t('mPayDebt', { s: money(debt, t('som')) }) : t('mPayOk'), color: debt ? C.coral : C.mint, go: () => my('pay') },
+    { icon: 'cert', title: t('mCerts'), value: certs ? t('mCertsN', { n: certs }) : t('mCerts0'), color: certs ? C.gold : undefined, go: () => router.push('/certs') },
+  ];
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+      {tiles.map((x, i) => (
+        <Rise key={x.title} delay={i * 40} style={{ width: x.wide ? '100%' : '47%', flexGrow: 1 }}>
+          <Tap onPress={x.go} label={x.title} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 22, backgroundColor: C.bg2,
+            borderWidth: 1, borderColor: x.color === C.coral ? C.coral : C.line, minHeight: 72 }}>
+            <IconTile name={x.icon} size={38} color={x.wide ? C.lime : C.bg3} ink={x.wide ? C.limeInk : C.lime} />
+            <View style={{ flex: 1 }}>
+              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ fontFamily: F.bold, fontSize: 14.5, color: C.ink }}>{x.title}</Text>
+              <Text numberOfLines={1} style={{ fontFamily: F.semi, fontSize: 12.5, color: x.color || C.soft, marginTop: 2 }}>{x.value}</Text>
+            </View>
+          </Tap>
+        </Rise>
+      ))}
+    </View>
   );
 }

@@ -9,7 +9,7 @@ import { cname, fdate, money, when } from '@/lib/fmt';
 import { activeEnr, attStats, avgGrade, byId, courseOf, nextLessons, payInfo, todayTJ } from '@/lib/model';
 import { B, Bar, Btn, Card, Glow, H2, Icon, IconTile, Label, Mute, Num, Ring, Rise, Section, T, Tap } from '@/ui/kit';
 import { C, F } from '@/ui/theme';
-import { GiftCard, QuickGrid, ReviewSheet, TrialBanner } from './parts';
+import { GiftCard, MainTiles, QuickGrid, ReviewSheet, TrialBanner } from './parts';
 
 export function LevelCard() {
   const { me, t, L, session } = useApp();
@@ -56,31 +56,19 @@ export default function StudentHome() {
   const cert = db.certs.find((c) => String(c.studentId) === String(sid) && !reviewed.includes(`course:${c.id}`));
   const certCourse = cert ? cname(lang, byId(db.courses, cert.courseId)) : '';
   const [rv, setRv] = useState(false);
-  const my = (tab: string) => router.push({ pathname: '/my', params: { tab } });
   const on = useFeature(), trialOn = useTrialOn();
 
+  // сначала главное (расписание, оценки, домашка, оплата, сертификаты), потом уровень, подарки и остальное
   return (
     <>
-      <LevelCard />
-      {on('gifts') ? <GiftCard /> : null}
       {!enrolled ? (
         <>
           <Card accent={C.mint}><Mute style={{ color: C.mint, fontFamily: F.semi }}>{t('notEnrolled')}</Mute></Card>
           {trialOn ? <TrialBanner /> : null}
         </>
       ) : null}
-      <Section label={t('quick')} />
-      <QuickGrid items={[
-        { icon: 'calendar', label: 'qSched', go: () => my('sched') },
-        { icon: 'chart', label: 'qGrades', go: () => my('grades') },
-        { icon: 'tasks', label: 'qHw', go: () => my('hw'), badge: hws.length },
-        { icon: 'card', label: 'qPay', go: () => my('pay') },
-        ...(on('library') ? [{ icon: 'book', label: 'qLib', go: () => router.push('/library') } as const] : []),
-        { icon: 'cert', label: 'qCerts', go: () => router.push('/certs') },
-        ...(on('gifts') ? [{ icon: 'gift', label: 'qGifts', go: () => router.push('/gifts'), color: gifts?.boxes ? C.lime : undefined, badge: gifts?.boxes } as const] : []),
-        { icon: 'courses', label: 'tab_courses', go: () => router.navigate('/courses') },
-        { icon: 'chat', label: 'qContacts', go: () => router.push('/contacts') },
-      ]} />
+      <Section label={t('mainH')} />
+      <MainTiles sid={sid} />
       {enrolled ? (
         <Rise delay={120}>
           <Card>
@@ -106,6 +94,15 @@ export default function StudentHome() {
           </Card>
         </Rise>
       ) : null}
+      <LevelCard />
+      {on('gifts') ? <GiftCard /> : null}
+      <Section label={t('more')} />
+      <QuickGrid items={[
+        ...(on('library') ? [{ icon: 'book', label: 'qLib', go: () => router.push('/library') } as const] : []),
+        ...(on('gifts') ? [{ icon: 'gift', label: 'qGifts', go: () => router.push('/gifts'), color: gifts?.boxes ? C.lime : undefined, badge: gifts?.boxes } as const] : []),
+        { icon: 'courses', label: 'tab_courses', go: () => router.navigate('/courses') },
+        { icon: 'chat', label: 'qContacts', go: () => router.push('/contacts') },
+      ]} />
       <View style={{ flexDirection: 'row', gap: 12 }}>
         <Card style={{ flex: 1, gap: 2 }}><Mute style={{ fontSize: 12 }}>{t('avg')}</Mute><Num style={{ color: C.mint }}>{avg ?? '—'}</Num><Mute style={{ fontSize: 12 }}>{t('of100')}</Mute></Card>
         <Card style={{ flex: 1, gap: 2 }}><Mute style={{ fontSize: 12 }}>{t('att')}</Mute><Num>{att == null ? '—' : att + '%'}</Num><Mute style={{ fontSize: 12 }}>{t('perAll')}</Mute></Card>

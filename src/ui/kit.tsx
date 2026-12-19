@@ -87,7 +87,7 @@ export function Tap({ children, onPress, style, label, disabled }: {
 
 export function Btn({ title, onPress, kind = 'main', style, busy, disabled, icon, small }: {
   title: string; onPress?: () => void; kind?: 'main' | 'ghost' | 'dark' | 'line'; style?: StyleProp<ViewStyle>;
-  busy?: boolean; disabled?: boolean; icon?: ReactNode; small?: boolean;
+  busy?: boolean; disabled?: boolean; icon?: ReactNode | IconName; small?: boolean;
 }) {
   const main = kind === 'main', dark = kind === 'dark', line = kind === 'line';
   return (
@@ -95,7 +95,7 @@ export function Btn({ title, onPress, kind = 'main', style, busy, disabled, icon
       style={[s.btn, small && { minHeight: 40, paddingHorizontal: 14 }, main ? s.btnMain : dark ? s.btnDark : line ? s.btnLine : s.btnGhost, style]}>
       {busy ? <ActivityIndicator color={main ? C.limeInk : C.lime} /> : (
         <View style={s.row}>
-          {icon}
+          {typeof icon === 'string' ? <Icon name={icon as IconName} size={small ? 16 : 19} color={main ? C.limeInk : C.lime} width={2.3} /> : icon}
           <Text style={[s.btnText, small && { fontSize: 14 }, { color: main ? C.limeInk : dark ? C.lime : C.ink }]}>{title}</Text>
         </View>
       )}
@@ -240,13 +240,20 @@ export const ICONS = {
   quote: 'M7 7h4v4c0 3-1 5-4 6M15 7h4v4c0 3-1 5-4 6',
   grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
   phone: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z',
+  users: 'M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 20v-1a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
+  inbox: 'M3 13h5l2 3h4l2-3h5M5 5h14l2 8v6H3v-6z',
+  money: 'M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6',
+  search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
+  gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M4 12h2M18 12h2M12 4v2M12 18v2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4',
+  key: 'M14 10a4 4 0 1 0-3.5 4L9 15.5V18H6.5v2.5H3V17l6.5-6.5A4 4 0 0 0 14 10zM15.5 7.5h.01',
+  globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z',
 } as const;
 export type IconName = keyof typeof ICONS;
 
 export function Icon({ name, size = 22, color = C.ink, width = 2, fill = 'none' }: { name: IconName; size?: number; color?: string; width?: number; fill?: string }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round">
-      <Path d={ICONS[name]} />
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path d={ICONS[name]} fill={fill} stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" />
     </Svg>
   );
 }
@@ -261,7 +268,7 @@ export function IconTile({ name, color = C.lime, size = 46, ink }: { name: IconN
 }
 
 /** Экран со скроллом и отступами под шапку и нижнее меню. */
-export function Page({ children, header, refresh, bottom = 120 }: { children?: ReactNode; header?: ReactNode; refresh?: ReactNode; bottom?: number }) {
+export function Page({ children, header, refresh, bottom = 140 }: { children?: ReactNode; header?: ReactNode; refresh?: ReactNode; bottom?: number }) {
   const ins = useSafeAreaInsets();
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>

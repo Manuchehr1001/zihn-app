@@ -28,7 +28,7 @@ export function Header({ title, sub }: { title: string; sub?: string }) {
   const on = useFeature();
   const who = role === 'guest' ? t('r_guest')
     : role === 'parent' ? `${t('r_parent')} · ${session?.kidName || ''}`
-    : role === 'teacher' ? `${t(('r_' + (session?.role || 'teacher')) as any)} · ${session?.name || ''}`
+    : role === 'teacher' || role === 'staff' ? `${t(('r_' + (session?.role || 'teacher')) as any)} · ${session?.name || ''}`
     : `${t('r_student')} · ${session?.name || ''}`;
   const items = cart.reduce((a, r) => a + r.q, 0);
   return (

@@ -8,6 +8,7 @@ import { cname, fdate, money, when } from '@/lib/fmt';
 import { activeEnr, attStats, avgGrade, byId, courseOf, nextLessons, payInfo } from '@/lib/model';
 import { B, Btn, Card, Chip, Icon, Label, Mute, Num, T, H2 } from '@/ui/kit';
 import { C } from '@/ui/theme';
+import { MainTiles } from './parts';
 
 export default function ParentHome() {
   const { db, session, sessions, active, switchTo, t, lang, me } = useApp();
@@ -32,6 +33,7 @@ export default function ParentHome() {
         {kids.map(({ s, i }) => <Chip key={s.token} title={(s.kidName || s.name).split(' ')[0]} on={i === active} onPress={() => switchTo(i)} />)}
         <Chip title={t('addKid')} onPress={() => router.push({ pathname: '/login', params: { role: 'parent' } })} />
       </View>
+      <MainTiles sid={sid} />
       <Card fill={C.bg3}>
         <Mute style={{ fontSize: 13 }}>{kid ? `${kid.first} ${kid.last}` : session?.kidName}{g ? ` · ${cname(lang, courseOf(db, g))} · ${g.name}` : ''}</Mute>
         <H2 style={{ marginTop: 4, color: debt ? C.coral : C.ink }}>{headline}</H2>

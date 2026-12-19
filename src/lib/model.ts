@@ -1,21 +1,27 @@
 // Данные центра в том виде, в каком их хранит система управления (sys_rows), и расчёты,
 // повторяющие логику системы: оплаты и долги, даты уроков, посещаемость.
 export type Course = { id: number; name: string; cat?: string; col?: string; price?: number; firstPrice?: number; months: number; site?: any };
-export type Group = { id: number; name: string; courseId: number; teacherId?: number; days: number[]; time: string; start: string; room?: string };
-export type Student = { id: number; first: string; last: string; phone?: string; parentPhone?: string; code?: string; birth?: string; city?: string; school?: string; about?: string; av?: string; source?: string };
+export type Group = { id: number; name: string; courseId: number; teacherId?: number; days: number[]; time: string; start: string; room?: string; branchId?: number };
+export type Student = { id: number; first: string; last: string; phone?: string; parentPhone?: string; code?: string; userId?: number; parentUserId?: number; branchId?: number; created?: string; birth?: string; city?: string; school?: string; about?: string; av?: string; source?: string };
 export type Cert = { id: number; no: string; studentId: number; enrId?: number; groupId?: number; courseId?: number; date: string; score?: number | null; start?: string };
 export type Enr = { id: number; studentId: number; groupId: number; date: string; status: string; p0?: number; p?: number; endDate?: string };
-export type Pay = { id: number; studentId: number; groupId: number; amount: number; date: string };
+export type Pay = { id: number; studentId: number; groupId: number; amount: number; date: string; method?: string; note?: string };
 export type Hw = { id: number; groupId: number; title: string; desc?: string; created: string; due: string };
 export type Sub = { id: number; hwId: number; studentId: number; date: string; text?: string; files?: any[]; grade?: number | null };
 export type Grade = { id: number; studentId: number; groupId: number; date: string; hw?: number; act?: number; value: number };
-export type SysUser = { id: number; name: string; role: string; studentId?: number; login?: string; av?: string; phone?: string };
+export type SysUser = { id: number; name: string; role: string; studentId?: number; login?: string; pass?: string; av?: string; phone?: string; branchId?: number | null };
+/** Заявка (как в системе): с сайта, из бота, приложения или добавлена вручную. */
+export type Lead = { id: number; remoteId?: number; name: string; phone?: string; courseId?: number | null; branchId?: number; source?: string; status: string;
+  date: string; note?: string; event?: string | null; ticket?: string | null };
+export type Branch = { id: number; name: string };
 export type DB = {
   courses: Course[]; groups: Group[]; students: Student[]; enr: Enr[]; pays: Pay[]; hw: Hw[];
   subs: Sub[]; grades: Grade[]; users: SysUser[]; certs: Cert[]; att: Record<string, string>;
+  leads: Lead[]; orders: any[]; apps: any[]; branches: Branch[];
 };
 
-export const emptyDB = (): DB => ({ courses: [], groups: [], students: [], enr: [], pays: [], hw: [], subs: [], grades: [], users: [], certs: [], att: {} });
+export const emptyDB = (): DB => ({ courses: [], groups: [], students: [], enr: [], pays: [], hw: [], subs: [], grades: [], users: [], certs: [], att: {},
+  leads: [], orders: [], apps: [], branches: [] });
 
 /** Строки из sys_pull → объект с коллекциями (удалённые записи пропускаются). */
 export function buildDB(rows: { coll: string; id: string; data: any; deleted: boolean }[]): DB {

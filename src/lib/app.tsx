@@ -6,8 +6,9 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { ApiError, rpc } from './api';
 import { DICT, fill, type Key, type Lang } from './i18n';
 import { buildDB, emptyDB, type DB } from './model';
+import { can, importLeads, STAFF_UI } from './staff';
 
-export type UiRole = 'student' | 'parent' | 'teacher' | 'guest';
+export type UiRole = 'student' | 'parent' | 'teacher' | 'staff' | 'guest';
 export type Session = { token: string; userId: number; role: string; ui: UiRole; name: string; studentId?: number; kidName?: string };
 export type Me = { student: boolean; xp?: number; coins?: number; monthXp?: number; place?: number; of?: number; lvl?: { level: number; from: number; to: number; max: boolean } };
 export type Opening = { date?: string | null; time?: string | null; place?: any; prizes?: any[]; open?: boolean; count?: number };
@@ -24,7 +25,6 @@ export type Coupon = { id: number; code: string; pct: number; scratched: boolean
 export type Gifts = { xp?: number; step?: number; boxes: number; next?: number; coupons: Coupon[] };
 export type CartRow = { pid: number; v: 'print' | 'pdf' | 'one'; q: number };
 
-const STAFF = ['teacher', 'director', 'manager', 'admin', 'accountant'];
 const KEY = 'zihn-app-v1';
 
 type Ctx = {
@@ -43,6 +43,7 @@ type Ctx = {
   cart: CartRow[]; setCart: (f: (c: CartRow[]) => CartRow[]) => void;
   intro: boolean; setIntro: (v: boolean) => void;
   reloadDB: () => Promise<void>;
+  changePass: (old: string, next: string) => Promise<'ok' | 'wrong' | 'weak' | 'same' | 'fail'>;
 };
 
 const AppCtx = createContext<Ctx | null>(null);
@@ -73,7 +74,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     AsyncStorage.getItem(KEY).then((raw) => {
       try {
         const s = raw ? JSON.parse(raw) : null;
-        if (s) { setLangS(s.lang === 'tj' ? 'tj' : 'ru'); setSessions(s.sessions || []); setActive(s.active || 0); setGuest(!!s.guest); setCartS(s.cart || []); setIntro(!!s.intro); setReviewed(s.reviewed || []); }
+        if (s) { setLangS(s.lang === 'tj' ? 'tj' : 'ru');
+          // раньше руководство входило как «учитель» — теперь у него свой раздел
+          setSessions((s.sessions || []).map((x: Session) => (x.ui === 'teacher' && STAFF_UI.includes(x.role) ? { ...x, ui: 'staff' } : x))); setActive(s.active || 0); setGuest(!!s.guest); setCartS(s.cart || []); setIntro(!!s.intro); setReviewed(s.reviewed || []); }
       } catch { /* повреждённые данные — начинаем заново */ }
       setReady(true);
     });
@@ -100,7 +103,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const refreshMe = useCallback(async () => {
-    if (!session || session.ui === 'teacher') { setMe(null); return; }
+    if (!session || session.ui === 'teacher' || session.ui === 'staff') { setMe(null); return; }
     try { setMe(await rpc<Me>('app_me', { p_token: session.token })); } catch { /* покажем без XP */ }
   }, [session]);
 
@@ -126,7 +129,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
     try {
       const res = await rpc<{ rows: any[] }>('sys_pull', { p_token: session.token, p_after: 0 });
       if (id !== loadId.current) return;
-      setDb(buildDB(res.rows || []));
+      const built = buildDB(res.rows || []);
+      // руководство и админ: новые заявки с сайта, из бота и приложения сразу попадают в систему
+      if (session.ui === 'staff' && can(session.role, 'leads')) {
+        try {
+          const add = await importLeads(built, session.token, lang);
+          if (add.length) {
+            await rpc('sys_push', { p_token: session.token, p_rows: add });
+            for (const r of add) (built as any)[r.coll].push(r.data);
+          }
+        } catch { /* заявки подтянутся в следующий раз */ }
+        if (id !== loadId.current) return;
+      }
+      setDb(built);
       setError(null);
       await Promise.all([refreshMe(), refreshGifts(), refreshLevels(), loadReviewed()]);
     } catch (e) {
@@ -153,7 +168,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const d = buildDB(pull.rows || []);
       const u = d.users.find((x) => String(x.id) === String(r.user_id));
       const real = pull.role || u?.role || '';
-      const fits = ui === 'teacher' ? STAFF.includes(real) : real === ui;
+      // сотрудник попадает в свой раздел сам: учитель — в журнал, руководство и админ — в управление
+      if (ui === 'teacher' || ui === 'staff') ui = real === 'teacher' ? 'teacher' : STAFF_UI.includes(real) ? 'staff' : ui;
+      const fits = ui === 'teacher' ? real === 'teacher' : ui === 'staff' ? STAFF_UI.includes(real) : real === ui;
       if (!fits) { rpc('sys_logout', { p_token: r.token }).catch(() => {}); return 'role' as const; }
       const kid = u?.studentId ? d.students.find((s) => s.id === u.studentId) : undefined;
       const s: Session = {
@@ -217,15 +234,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
     });
   }, [session]);
 
+  const changePass = useCallback(async (old: string, next: string) => {
+    if (!session) return 'fail' as const;
+    try {
+      const r = await rpc<{ ok: boolean; wrong?: boolean; weak?: boolean; same?: boolean }>('app_pass', { p_token: session.token, p_old: old, p_new: next });
+      return r?.ok ? 'ok' as const : r?.wrong ? 'wrong' as const : r?.weak ? 'weak' as const : r?.same ? 'same' as const : 'fail' as const;
+    } catch { return 'fail' as const; }
+  }, [session]);
+
   const value = useMemo<Ctx>(() => ({
     ready, lang, setLang: setLangS, t, L, role, sessions, active, session, db, me, catalog, loading, error,
     enterGuest: () => { setGuest(true); setActive(sessions.length); },
     leaveRole: () => { setGuest(false); setActive(sessions.length); },
     login, switchTo: (i: number) => { setGuest(false); setActive(i); setLoading(true); }, logout, logoutAll, refresh: reload, refreshMe, push,
     signup, gifts, refreshGifts, levels, refreshLevels, reviewed, markReviewed: (k: string) => setReviewed((c) => (c.includes(k) ? c : [...c, k])),
-    cart, setCart: (f: (c: CartRow[]) => CartRow[]) => setCartS(f), intro, setIntro, reloadDB: refresh,
+    cart, setCart: (f: (c: CartRow[]) => CartRow[]) => setCartS(f), intro, setIntro, reloadDB: refresh, changePass,
   }), [ready, lang, t, L, role, sessions, active, session, db, me, catalog, loading, error, login, logout, logoutAll, reload, refreshMe, push,
-    signup, gifts, refreshGifts, levels, refreshLevels, reviewed, cart, intro, refresh]);
+    signup, gifts, refreshGifts, levels, refreshLevels, reviewed, cart, intro, refresh, changePass]);
 
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>;
 }
