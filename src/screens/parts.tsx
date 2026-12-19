@@ -217,30 +217,42 @@ export function MainMenu({ sid }: { sid: number }) {
   );
 }
 
-/** Пробный урок — компактный «билет»: тёмная карточка с лаймовым краем, пульсирующий значок и стрелка. */
+/** Карточка-действие в стиле «билета»: тёмная карточка с цветной рамкой, пульсирующий значок, стрелка.
+ *  Используется для пробного урока, записи на курс и дня открытия. */
+export function ActionCard({ emoji, label, title, accent, sub, color = C.lime, onPress, delay = 0 }: {
+  emoji: string; label: string; title: string; accent?: string; sub?: string; color?: string; onPress: () => void; delay?: number;
+}) {
+  const v = usePulse(2200 + delay * 3);
+  return (
+    <Rise delay={delay}>
+      <Tap onPress={onPress} label={title + (accent ? ' ' + accent : '')}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, paddingRight: 12, borderRadius: 24, backgroundColor: C.bg3,
+          borderWidth: 1, borderColor: color, overflow: 'hidden' }}>
+          <Glow color={color} size={200} style={{ left: -80, top: -90 }} opacity={0.25} />
+          <View style={{ width: 52, height: 52, alignItems: 'center', justifyContent: 'center' }}>
+            <Animated.View style={{ position: 'absolute', width: 52, height: 52, borderRadius: 26, backgroundColor: color, opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.15, 0.4] }),
+              transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1.12] }) }] }} />
+            <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: color, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 19 }}>{emoji}</Text></View>
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontFamily: F.monoM, fontSize: 10.5, letterSpacing: 1.2, color }}>{label.toUpperCase()}</Text>
+            <Text style={{ fontFamily: F.head, fontSize: 17, lineHeight: 22, color: C.ink, marginTop: 3 }}>
+              {title}{accent ? <Text style={{ fontFamily: F.serif, color, fontSize: 19 }}>{accent}</Text> : null}
+            </Text>
+            {sub ? <Text numberOfLines={2} style={{ fontFamily: F.med, fontSize: 12.5, color: C.mute, marginTop: 3 }}>{sub}</Text> : null}
+          </View>
+          <Animated.View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: color, alignItems: 'center', justifyContent: 'center',
+            transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [0, 3] }) }] }}>
+            <Icon name="next" size={20} color={C.limeInk} width={2.6} />
+          </Animated.View>
+        </View>
+      </Tap>
+    </Rise>
+  );
+}
+
+/** Пробный урок — компактный «билет». */
 export function TrialPill() {
   const { t } = useApp();
-  const v = usePulse(2200);
-  return (
-    <Tap onPress={() => router.push('/trial')} label={t('trialBtn')}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, paddingRight: 12, borderRadius: 24, backgroundColor: C.bg3,
-        borderWidth: 1, borderColor: C.lime, overflow: 'hidden' }}>
-        <Glow size={200} style={{ left: -80, top: -90 }} opacity={0.25} />
-        <View style={{ width: 52, height: 52, alignItems: 'center', justifyContent: 'center' }}>
-          <Animated.View style={{ position: 'absolute', width: 52, height: 52, borderRadius: 26, backgroundColor: C.lime, opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.15, 0.4] }),
-            transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1.12] }) }] }} />
-          <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 19 }}>🎓</Text></View>
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text style={{ fontFamily: F.monoM, fontSize: 10.5, letterSpacing: 1.2, color: C.lime }}>{t('trialL').toUpperCase()}</Text>
-          <Text style={{ fontFamily: F.head, fontSize: 17, lineHeight: 22, color: C.ink, marginTop: 3 }}>
-            {t('sl4A')}<Text style={{ fontFamily: F.serif, color: C.lime, fontSize: 19 }}>{t('sl4B')}</Text>
-          </Text>
-        </View>
-        <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="next" size={20} color={C.limeInk} width={2.6} />
-        </View>
-      </View>
-    </Tap>
-  );
+  return <ActionCard emoji="🎓" label={t('trialL')} title={t('sl4A')} accent={t('sl4B')} onPress={() => router.push('/trial')} />;
 }
