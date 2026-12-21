@@ -1,6 +1,7 @@
 // Общие блоки экранов: плитки быстрых разделов, карусель курсов, лента отзывов, окно «Оставьте отзыв»,
 // баннер пробного урока, карточка подарков.
 import { router } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { Animated, Modal, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -68,18 +69,43 @@ export function CourseCarousel() {
 }
 
 export function ReviewCard({ r, wide }: { r: Review; wide?: boolean }) {
+  // Отзыв как красивая цитата: ярлык, короткая цитата-заголовок, текст на языке пользователя,
+  // кнопка видео-отзыва (если есть), фото в лаймовой рамке, имя, курс и звёзды.
   const { lang } = useApp();
+  const tj = lang === 'tj';
+  const text = tj && r.textTj ? r.textTj : r.text;
+  const short = tj && r.shortTj ? r.shortTj : r.short;
+  const sub = [r.course, r.date ? fday(lang, r.date) : ''].filter(Boolean).join(' · ');
+  const openVideo = () => { if (r.video) WebBrowser.openBrowserAsync(r.video).catch(() => {}); };
   return (
-    <Card style={{ width: wide ? undefined : 280, gap: 10 }}>
-      <Icon name="quote" size={22} color={C.lime} width={2.4} />
-      <T style={{ fontSize: 15, lineHeight: 22 }} numberOfLines={wide ? undefined : 6}>{r.text}</T>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 'auto' as any }}>
-        <Avatar uri={r.av} name={r.name} size={36} />
-        <View style={{ flex: 1 }}>
-          <B style={{ fontSize: 14 }}>{r.name}</B>
-          <Mute style={{ fontSize: 12 }} numberOfLines={1}>{[r.course, r.date ? fday(lang, r.date) : ''].filter(Boolean).join(' · ')}</Mute>
+    <Card style={{ width: wide ? undefined : 300, gap: 12, padding: 20, borderRadius: 26, borderWidth: 1, borderColor: 'rgba(200,245,59,0.35)', backgroundColor: C.bg2, overflow: 'hidden' }}>
+      <Text style={{ position: 'absolute', top: -34, right: 10, fontSize: 150, lineHeight: 170, color: C.lime, opacity: 0.09, fontFamily: F.serif }}>”</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <View style={{ width: 34, height: 34, borderRadius: 12, backgroundColor: 'rgba(200,245,59,0.14)', alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="quote" size={18} color={C.lime} width={2.4} />
         </View>
-        <Stars value={r.rating} size={13} />
+        <Mute style={{ fontSize: 11, letterSpacing: 1.4, textTransform: 'uppercase', fontFamily: F.semi }}>
+          {r.video ? (tj ? 'Видео-фикри хатмкунанда' : 'Видео-отзыв выпускника') : (tj ? 'Фикри хатмкунанда' : 'Отзыв выпускника')}
+        </Mute>
+      </View>
+      {short ? <T style={{ fontFamily: F.headM, fontSize: 16.5, lineHeight: 23, color: C.lime }}>«{short}»</T> : null}
+      <T style={{ fontFamily: F.body, fontSize: 15, lineHeight: 23, color: C.ink, opacity: 0.88 }} numberOfLines={wide ? undefined : 5}>{text}</T>
+      {r.video ? (
+        <Tap onPress={openVideo} label={tj ? 'Тамошо' : 'Смотреть'} style={{ flexDirection: 'row', alignSelf: 'flex-start', alignItems: 'center', gap: 8, backgroundColor: C.lime, paddingVertical: 10, paddingHorizontal: 16, borderRadius: 999 }}>
+          <Icon name="play" size={15} color={C.limeInk} fill={C.limeInk} />
+          <B style={{ color: C.limeInk, fontSize: 14 }}>{tj ? 'Видео-фикрро тамошо кунед' : 'Смотреть видео-отзыв'}</B>
+        </Tap>
+      ) : null}
+      <View style={{ height: 1, backgroundColor: C.line, marginTop: 4 }} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <View style={{ padding: 2, borderRadius: 30, borderWidth: 2, borderColor: C.lime }}>
+          <Avatar uri={r.av} name={r.name} size={48} />
+        </View>
+        <View style={{ flex: 1, gap: 2 }}>
+          <B style={{ fontSize: 15 }}>{r.name}</B>
+          <Mute style={{ fontSize: 12 }} numberOfLines={1}>{sub}</Mute>
+        </View>
+        <Stars value={r.rating} size={14} />
       </View>
     </Card>
   );
