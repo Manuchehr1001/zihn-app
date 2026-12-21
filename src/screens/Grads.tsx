@@ -53,13 +53,14 @@ export function GradsSlider() {
   const [count, setCount] = useState(2);
   const [i, setI] = useState(0);
   const [hold, setHold] = useState(false);
-  const fade = useRef(new Animated.Value(1)).current;
-  const bar = useRef(new Animated.Value(0)).current;
+  const fade = useState(() => new Animated.Value(1))[0];
+  const bar = useState(() => new Animated.Value(0))[0];
+  const x0 = useRef(0); // начало свайпа (читается только в обработчиках)
   const N = 4;
 
   useEffect(() => {
     rpc<{ students?: number; finished?: number }>('site_stats').then((d) => {
-      if (d && (d.students || 0) > 0 && typeof d.finished === 'number' && d.finished > 0) setCount(d.finished);
+      if (d && typeof d.finished === 'number') setCount(Math.max(d.finished, 2)); // первый выпуск — 2, дальше считает система
     }).catch(() => { /* без сети оставляем 2 */ });
   }, []);
 
@@ -145,7 +146,12 @@ export function GradsSlider() {
   };
 
   return (
-    <View style={st.wrap}>
+    <View style={st.wrap}
+      // свайп влево/вправо — следующий/предыдущий слайд
+      onMoveShouldSetResponder={(e) => Math.abs(e.nativeEvent.pageX - x0.current) > 14}
+      onStartShouldSetResponderCapture={(e) => { x0.current = e.nativeEvent.pageX; return false; }}
+      onResponderRelease={(e) => { const dx = e.nativeEvent.pageX - x0.current; if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); }}
+      onResponderTerminationRequest={() => true}>
       {slide()}
       <View style={st.nav}>
         {Array.from({ length: N }).map((_, k) => (
@@ -162,7 +168,7 @@ export function GradsSlider() {
 
 const st = StyleSheet.create({
   wrap: { height: 440, borderRadius: 26, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(200,245,59,0.45)', backgroundColor: C.bg2 },
-  shade: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(3,16,9,0.55)' },
+  shade: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(3,16,9,0.55)' },
   body: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: 22, gap: 8 },
   kick: { alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999, overflow: 'hidden', backgroundColor: C.lime, color: C.limeInk, fontFamily: F.bold, fontSize: 11.5, letterSpacing: 1, textTransform: 'uppercase' },
   num: { fontFamily: F.mono, fontSize: 96, lineHeight: 100, color: C.lime, letterSpacing: -4 },
