@@ -1,5 +1,5 @@
 // Выпускники и отзывы: слайдер на главной. Каждые 3 секунды — следующий слайд, по кругу, с анимацией.
-// Число выпускников берётся из системы (site_stats.finished); пока системы нет — показываем 2.
+// Число выпускников — из базы (site_stats.finished = 2 первых выпускника + окончившие в системе); без сети — 2.
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
@@ -60,7 +60,7 @@ export function GradsSlider() {
 
   useEffect(() => {
     rpc<{ students?: number; finished?: number }>('site_stats').then((d) => {
-      if (d && typeof d.finished === 'number') setCount(Math.max(d.finished, 2)); // первый выпуск — 2, дальше считает система
+      if (d && typeof d.finished === 'number' && d.finished > 0) setCount(d.finished); // база: 2 первых выпускника + окончившие в системе
     }).catch(() => { /* без сети оставляем 2 */ });
   }, []);
 
