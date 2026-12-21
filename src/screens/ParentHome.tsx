@@ -6,8 +6,9 @@ import { TG_BOT } from '@/lib/api';
 import { useApp } from '@/lib/app';
 import { cname, fdate, money, when } from '@/lib/fmt';
 import { activeEnr, attStats, avgGrade, byId, courseOf, nextLessons, payInfo } from '@/lib/model';
-import { B, Btn, Card, Chip, Icon, Label, Mute, Num, T, H2 } from '@/ui/kit';
+import { B, Btn, Card, Chip, Icon, Label, Mute, Num, Section, T, H2 } from '@/ui/kit';
 import { C } from '@/ui/theme';
+import { GradsSlider } from './Grads';
 import { MainMenu } from './parts';
 
 export default function ParentHome() {
@@ -82,6 +83,8 @@ export default function ParentHome() {
         <Icon name="bell" color={C.lime} />
         <T style={{ flex: 1, fontSize: 14 }}>{t('parentNote')}</T>
       </Card>
+      <Section label={lang === 'tj' ? 'Хатмкунандагон' : 'Выпускники'} />
+      <GradsSlider />
     </>
   );
 }

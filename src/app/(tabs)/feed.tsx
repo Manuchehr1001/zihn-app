@@ -9,6 +9,7 @@ import { Header } from '@/ui/Header';
 import { B, Btn, Card, Empty, Glow, Mute, Page, Rise, Segs, T, Tap } from '@/ui/kit';
 import { C, F } from '@/ui/theme';
 import { ReviewCard, ReviewSheet } from '@/screens/parts';
+import { GradsSlider } from '@/screens/Grads';
 
 export default function Feed() {
   const { t, lang, catalog, loading, refresh, session } = useApp();
@@ -18,6 +19,8 @@ export default function Feed() {
   const L = (o: any, k: string) => (lang === 'tj' && o[k + 'Tj'] ? o[k + 'Tj'] : o[k]);
   return (
     <Page header={<Header title={t('tab_feed')} sub={t('feedH')} />} refresh={<RefreshControl refreshing={loading} onRefresh={refresh} tintColor={C.lime} />}>
+      {/* выпускники — тот же слайдер, что на сайте */}
+      <GradsSlider />
       <Segs value={tab} onChange={setTab} items={[{ k: 'works', t: t('feedWorks') }, { k: 'reviews', t: t('feedReviews') }, { k: 'news', t: t('feedNews') }]} />
       {tab === 'works' ? (!works.length ? <Empty text={t('noWorks')} icon="photo" /> : works.map((m, i) => (
         <Rise key={m.id} delay={i * 60}>
