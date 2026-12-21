@@ -8,6 +8,7 @@ import { fday } from '@/lib/fmt';
 import { OpeningBanner } from '@/screens/Opening';
 import { B, Btn, Card, H2, Icon, Mute, Rise, Section, T, Tap } from '@/ui/kit';
 import { C } from '@/ui/theme';
+import { GradsSlider } from './Grads';
 import { CourseCarousel, QuickGrid, ReviewsStrip, TrialBanner } from './parts';
 
 export default function GuestHome() {
@@ -37,6 +38,8 @@ export default function GuestHome() {
           <Icon name="next" color={C.lime} />
         </Card>
       </Tap>
+      <Section label={lang === 'tj' ? 'Хатмкунандагон' : 'Выпускники'} title={lang === 'tj' ? 'Аввалин хатмкунандагони мо' : 'Наши первые выпускники'} />
+      <Rise delay={60}><GradsSlider /></Rise>
       {catalog?.reviews?.length ? <><Section label={t('feedReviews')} action={t('all')} onAction={() => router.navigate('/feed')} /><ReviewsStrip /></> : null}
       {news.length ? (
         <>

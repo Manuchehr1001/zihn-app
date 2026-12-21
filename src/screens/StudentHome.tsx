@@ -8,6 +8,7 @@ import { useApp, useFeature, useTrialOn } from '@/lib/app';
 import { cname, fdate, money, when } from '@/lib/fmt';
 import { activeEnr, attStats, avgGrade, byId, courseOf, nextLessons, payInfo, todayTJ } from '@/lib/model';
 import { B, Bar, Btn, Card, Glow, H2, Icon, IconTile, Label, Mute, Num, Ring, Rise, Section, T, Tap } from '@/ui/kit';
+import { GradsSlider } from './Grads';
 import { C, F } from '@/ui/theme';
 import { GiftCard, MainMenu, QuickGrid, ReviewSheet, TrialPill } from './parts';
 
@@ -155,6 +156,8 @@ export default function StudentHome() {
           <ReviewSheet open={rv} ctx="course" refId={String(cert.id)} course={certCourse} title={t('rvCourse', { c: certCourse })} onClose={() => setRv(false)} />
         </Card>
       ) : null}
+      <Section label={lang === 'tj' ? 'Хатмкунандагон' : 'Выпускники'} />
+      <GradsSlider />
     </>
   );
 }
