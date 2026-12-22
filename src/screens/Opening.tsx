@@ -24,6 +24,7 @@ export function OpeningBanner({ onPress }: { compact?: boolean; onPress?: () => 
   const live = target > 0 && ms > 0;
   const parts = [Math.floor(ms / 864e5), Math.floor(ms / 36e5) % 24, Math.floor(ms / 6e4) % 60, Math.floor(ms / 1e3) % 60];
   const units = tj ? ['рӯз', 'соат', 'дақиқа', 'сония'] : ['дней', 'часов', 'минут', 'секунд'];
+  if (target > 0 && ms <= 0) return null; // день открытия наступил — баннер исчезает
   const body = (
     <View style={{ borderRadius: 26, backgroundColor: C.lime, padding: 18, overflow: 'hidden' }}>
       <View style={{ position: 'absolute', right: -40, top: -40, width: 170, height: 170, borderRadius: 99, borderWidth: 18, borderColor: 'rgba(6,33,15,0.08)' }} />
