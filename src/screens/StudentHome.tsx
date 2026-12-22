@@ -9,6 +9,7 @@ import { cname, fdate, money, when } from '@/lib/fmt';
 import { activeEnr, attStats, avgGrade, byId, courseOf, nextLessons, payInfo, todayTJ } from '@/lib/model';
 import { B, Bar, Btn, Card, Glow, H2, Icon, IconTile, Label, Mute, Num, Ring, Rise, Section, T, Tap } from '@/ui/kit';
 import { GradsSlider } from './Grads';
+import { OpeningBanner } from './Opening';
 import { C, F } from '@/ui/theme';
 import { GiftCard, MainMenu, QuickGrid, ReviewSheet, TrialPill } from './parts';
 
@@ -63,6 +64,8 @@ export default function StudentHome() {
   return (
     <>
       <LevelCard />
+      {/* День открытия — большой баннер с обратным отсчётом */}
+      <OpeningBanner onPress={() => router.push({ pathname: '/register', params: { mode: 'opening' } })} />
       <MainMenu sid={sid} />
       {!enrolled ? (
         <>

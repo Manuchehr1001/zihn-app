@@ -17,10 +17,11 @@ export default function GuestHome() {
   const on = useFeature(), trialOn = useTrialOn(), ct = contactsOf(catalog?.contacts);
   return (
     <>
+      {/* День открытия — первым, с обратным отсчётом */}
+      <Rise><OpeningBanner onPress={() => router.push({ pathname: '/register', params: { mode: 'opening' } })} /></Rise>
       {trialOn ? <Rise><TrialBanner /></Rise> : null}
       <Section label={t('tab_courses')} title={t('chooseCourse')} action={t('all')} onAction={() => router.navigate('/courses')} />
       <CourseCarousel />
-      <Rise delay={80}><OpeningBanner compact dark onPress={() => router.push({ pathname: '/register', params: { mode: 'opening' } })} /></Rise>
       <QuickGrid items={[
         ...(on('shop') ? [{ icon: 'bag', label: 'qShop', go: () => router.navigate('/shop') } as const] : []),
         ...(on('library') ? [{ icon: 'book', label: 'qLib', go: () => router.push('/library') } as const] : []),
