@@ -219,6 +219,8 @@ export function MainMenu({ sid }: { sid: number }) {
     { icon: 'calendar', label: t('mSched'), go: () => my('sched'), badge: next?.d === today ? '•' : undefined },
     { icon: 'chart', label: t('mGrades'), go: () => my('grades') },
     { icon: 'tasks', label: t('mHw'), go: () => my('hw'), badge: hwLeft || undefined },
+    // Квесты по урокам — отдельная страница /hw/ (интерактивные задания с автопроверкой)
+    { icon: 'games', label: t('mHw') === 'Домашка' ? 'Квесты' : 'Квестҳо', go: () => { if (typeof location !== 'undefined') location.href = '/hw/'; }, badge: '★' },
     { icon: 'card', label: t('mPay'), go: () => my('pay'), badge: debt ? '!' : undefined, warn: debt },
     { icon: 'cert', label: t('mnCerts'), go: () => router.push('/certs'), badge: certs || undefined },
   ];
