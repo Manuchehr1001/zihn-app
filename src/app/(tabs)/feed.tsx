@@ -43,15 +43,41 @@ export default function Feed() {
           {!reviews.length ? <Empty text={t('noReviews')} icon="chat" /> : reviews.map((r, i) => <Rise key={r.id} delay={i * 50}><ReviewCard r={r} wide /></Rise>)}
           <ReviewSheet open={rv} ctx="app" title={t('rvApp')} onClose={() => setRv(false)} />
         </>
-      ) : (!news.length ? <Empty text={t('noLessons')} /> : news.map((n: any, i: number) => (
-        <Rise key={i} delay={i * 50}>
-          <Card style={{ gap: 6 }}>
-            {n.date ? <Text style={{ fontFamily: F.mono, fontSize: 12, color: C.mint }}>{fday(lang, n.date)}</Text> : null}
-            <B style={{ fontSize: 16 }}>{L(n, 'title')}</B>
-            <T style={{ fontSize: 14.5, color: C.soft }}>{L(n, 'text')}</T>
-          </Card>
-        </Rise>
-      )))}
+      ) : (
+        <>
+          {news.map((n: any, i: number) => {
+            const im = n.img || n.imgs?.[0];
+            const uri = im ? (/^https?:/.test(im) ? im : `https://zihnai.org/${String(im).replace(/^\//, '')}`) : null;
+            return (
+              <Rise key={i} delay={i * 70}>
+                <View style={{ borderRadius: 26, backgroundColor: C.bg2, borderWidth: n.feat ? 1.5 : 1, borderColor: n.feat ? C.lime : C.line, overflow: 'hidden' }}>
+                  {uri ? <Image source={{ uri }} style={{ width: '100%', aspectRatio: 1.6, backgroundColor: '#06170f' }} contentFit="cover" transition={300} /> : null}
+                  <View style={{ padding: 16, gap: 7 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                      {n.feat ? <Text style={{ fontFamily: F.monoM, fontSize: 10.5, letterSpacing: 1.1, color: '#06210f', backgroundColor: C.lime, paddingHorizontal: 9, paddingVertical: 4, borderRadius: 99, overflow: 'hidden' }}>
+                        {n.go === '#opening' ? (lang === 'tj' ? '🎉 БА ЗУДӢ' : '🎉 СКОРО') : (lang === 'tj' ? 'ХАБАРИ АСОСӢ' : 'ГЛАВНОЕ')}</Text> : null}
+                      {n.date ? <Text style={{ fontFamily: F.mono, fontSize: 12, color: C.mint }}>{fday(lang, n.date)}</Text> : null}
+                    </View>
+                    <B style={{ fontSize: 18, lineHeight: 24 }}>{L(n, 'title')}</B>
+                    <T style={{ fontSize: 14.5, lineHeight: 21, color: C.soft }}>{L(n, 'text')}</T>
+                  </View>
+                </View>
+              </Rise>
+            );
+          })}
+          {/* «впереди новые новости» */}
+          <Rise delay={news.length * 70}>
+            <View style={{ borderRadius: 26, borderWidth: 1.5, borderStyle: 'dashed', borderColor: C.lime, padding: 22, alignItems: 'center', gap: 8, overflow: 'hidden', backgroundColor: C.bg2 }}>
+              <Glow size={300} style={{ left: -60, top: -170 }} opacity={0.35} />
+              <Text style={{ fontSize: 34 }}>✨</Text>
+              <B style={{ fontSize: 19, textAlign: 'center' }}>{lang === 'tj' ? 'Хабарҳои нав — дар пеш!' : 'Впереди — новые новости!'}</B>
+              <Mute style={{ fontSize: 14, textAlign: 'center', lineHeight: 20 }}>{lang === 'tj'
+                ? 'Курсҳои нав, мастер-классҳо, озмунҳо ва хатмҳои нав. Ҳама чизи ҷолиб тоза оғоз мешавад — пайгирӣ кунед!'
+                : 'Новые курсы, мастер-классы, конкурсы и новые выпуски. Всё самое интересное только начинается — следите за нами!'}</Mute>
+            </View>
+          </Rise>
+        </>
+      )}
     </Page>
   );
 }

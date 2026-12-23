@@ -44,9 +44,9 @@ export default function GuestHome() {
       {catalog?.reviews?.length ? <><Section label={t('feedReviews')} action={t('all')} onAction={() => router.navigate('/feed')} /><ReviewsStrip /></> : null}
       {news.length ? (
         <>
-          <Section label={t('newsH')} />
+          <Section label={t('newsH')} action={t('all')} onAction={() => router.navigate('/feed')} />
           {news.map((n: any, i: number) => (
-            <Card key={i}>
+            <Card key={i} style={{ borderLeftWidth: 3, borderLeftColor: n.feat ? C.lime : C.mint }}>
               <B>{lang === 'tj' && n.titleTj ? n.titleTj : n.title}</B>
               {n.date ? <Mute style={{ fontSize: 12 }}>{fday(lang, n.date)}</Mute> : null}
               <T style={{ fontSize: 14, marginTop: 6 }} numberOfLines={4}>{lang === 'tj' && n.textTj ? n.textTj : n.text}</T>
