@@ -38,7 +38,7 @@ function ProductCard({ p, i }: { p: Product; i: number }) {
                   <Chip title="PDF" on={v === 'pdf'} onPress={() => setV('pdf')} style={{ paddingHorizontal: 10, paddingVertical: 5 }} />
                 </View>
               ) : null}
-              <Text style={{ fontFamily: F.mono, fontSize: 17, color: C.lime }}>{p.price} {t('som')}</Text>
+              <Text style={{ fontFamily: F.mono, fontSize: 17, color: C.lime }}>{v === 'pdf' && p.ePrice ? p.ePrice : p.price} {t('som')}</Text>
               <Btn small kind={inCart ? 'ghost' : 'main'} title={inCart ? `${t('inCart')} · ${inCart.q}` : t('addCart')} onPress={add} />
             </>
           ) : null}

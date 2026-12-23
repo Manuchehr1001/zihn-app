@@ -15,7 +15,7 @@ export default function Cart() {
   const { t, lang, catalog, cart, setCart, session } = useApp();
   const rows = cart.map((r) => {
     const p = (catalog?.shop || []).find((x) => x.id === r.pid);
-    return p ? { r, p, sum: (p.price || 0) * r.q } : null;
+    return p ? { r, p, sum: ((r.v === 'pdf' && p.ePrice ? p.ePrice : p.price) || 0) * r.q } : null;
   }).filter(Boolean) as { r: typeof cart[number]; p: any; sum: number }[];
   const total = rows.reduce((a, x) => a + x.sum, 0);
   const onlyPdf = rows.length > 0 && rows.every((x) => x.r.v === 'pdf');
@@ -37,7 +37,7 @@ export default function Cart() {
     const msg = `${lang === 'tj' ? 'Фармоиш' : 'Заказ'} ${no}\n${rows.map((x) => `• ${loc(lang, x.p.name)} (${vName(x.r.v)}) × ${x.r.q} = ${x.sum} ${t('som')}`).join('\n')}\n${t('total')}: ${total} ${t('som')}\n${t('yourName')}: ${name}\n${t('yourPhone')}: ${phone}\n${t('delivery')}: ${t(del)}\n${t('pay')}: ${t(pay)}`;
     try {
       await insertLead({ kind: 'order', name: name.trim(), phone, lang, data: { no, sum: total, delivery: t(del), pay: t(pay), source: 'app',
-        items: rows.map((x) => ({ id: 'p' + x.p.id, name: x.p.name?.ru || loc(lang, x.p.name), variant: vName(x.r.v), q: x.r.q, price: x.p.price, sum: x.sum })) } });
+        items: rows.map((x) => ({ id: 'p' + x.p.id, name: x.p.name?.ru || loc(lang, x.p.name), variant: vName(x.r.v), q: x.r.q, price: x.r.v === 'pdf' && x.p.ePrice ? x.p.ePrice : x.p.price, sum: x.sum })) } });
       setDone({ no, msg }); setCart(() => []);
     } catch { setErr(t('orderFail')); }
     setBusy(false);
@@ -67,7 +67,7 @@ export default function Cart() {
                 <Image source={{ uri: productImg(x.p) }} style={{ width: 64, height: 64, borderRadius: 14 }} contentFit="cover" />
                 <View style={{ flex: 1 }}>
                   <B numberOfLines={2} style={{ fontSize: 14 }}>{loc(lang, x.p.name)}</B>
-                  <Mute style={{ fontSize: 12 }}>{vName(x.r.v)} · {x.p.price} {t('som')}</Mute>
+                  <Mute style={{ fontSize: 12 }}>{vName(x.r.v)} · {x.r.v === 'pdf' && x.p.ePrice ? x.p.ePrice : x.p.price} {t('som')}</Mute>
                   <Text style={{ fontFamily: F.mono, color: C.lime, marginTop: 2 }}>{x.sum} {t('som')}</Text>
                 </View>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
